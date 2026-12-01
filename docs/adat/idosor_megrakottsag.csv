@@ -231,7 +231,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-06-29,Øresund,észak,Tanker,4,4,1,154555.0,0.25
 2026-06-29,Øresund,észak,Teherhajó,16,16,14,209085.0,0.875
 2026-06-30,Nagy-Balti-öv,dél,Tanker,11,11,7,1277832.0,0.6364
-2026-06-30,Nagy-Balti-öv,dél,Teherhajó,7,7,7,544005.0,1.0
+2026-06-30,Nagy-Balti-öv,dél,Teherhajó,7,7,6,544005.0,0.8571
 2026-06-30,Nagy-Balti-öv,észak,Tanker,12,11,8,1110005.0,0.7273
 2026-06-30,Nagy-Balti-öv,észak,Teherhajó,19,19,15,723262.0,0.7895
 2026-06-30,Øresund,dél,Tanker,5,5,3,150622.0,0.6
@@ -1054,7 +1054,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-10-10,Øresund,dél,Teherhajó,30,30,12,663978.0,0.4
 2026-10-10,Øresund,észak,Tanker,7,7,1,96038.0,0.1429
 2026-10-10,Øresund,észak,Teherhajó,14,14,13,216118.0,0.9286
-2026-10-11,Nagy-Balti-öv,dél,Tanker,8,8,6,469775.0,0.75
+2026-10-11,Nagy-Balti-öv,dél,Tanker,8,8,5,469775.0,0.625
 2026-10-11,Nagy-Balti-öv,dél,Teherhajó,15,15,11,547131.0,0.7333
 2026-10-11,Nagy-Balti-öv,észak,Tanker,7,7,5,491221.0,0.7143
 2026-10-11,Nagy-Balti-öv,észak,Teherhajó,26,26,22,1683312.0,0.8462
@@ -1093,7 +1093,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-10-15,Øresund,dél,Tanker,5,5,2,133271.0,0.4
 2026-10-15,Øresund,dél,Teherhajó,26,26,7,524590.0,0.2692
 2026-10-15,Øresund,észak,Tanker,6,6,2,83418.0,0.3333
-2026-10-15,Øresund,észak,Teherhajó,17,17,14,247297.0,0.8235
+2026-10-15,Øresund,észak,Teherhajó,17,17,13,247297.0,0.7647
 2026-10-16,Nagy-Balti-öv,dél,Tanker,7,7,4,643521.0,0.5714
 2026-10-16,Nagy-Balti-öv,dél,Teherhajó,17,17,12,953389.0,0.7059
 2026-10-16,Nagy-Balti-öv,észak,Tanker,5,5,4,641878.0,0.8
@@ -1125,7 +1125,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-10-19,Øresund,dél,Tanker,6,6,4,185014.0,0.6667
 2026-10-19,Øresund,dél,Teherhajó,18,17,9,365905.0,0.5294
 2026-10-19,Øresund,észak,Tanker,6,6,1,98029.0,0.1667
-2026-10-19,Øresund,észak,Teherhajó,21,20,14,269595.0,0.7
+2026-10-19,Øresund,észak,Teherhajó,21,21,15,269595.0,0.7143
 2026-10-20,Nagy-Balti-öv,dél,Tanker,11,11,6,1010701.0,0.5455
 2026-10-20,Nagy-Balti-öv,dél,Teherhajó,13,13,9,473599.0,0.6923
 2026-10-20,Nagy-Balti-öv,észak,Tanker,3,3,2,413679.0,0.6667
@@ -1291,7 +1291,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-09,Nagy-Balti-öv,észak,Tanker,8,8,6,786068.0,0.75
 2026-11-09,Nagy-Balti-öv,észak,Teherhajó,23,23,19,1538295.0,0.8261
 2026-11-09,Øresund,dél,Tanker,7,7,3,181388.0,0.4286
-2026-11-09,Øresund,dél,Teherhajó,20,16,10,481221.0,0.625
+2026-11-09,Øresund,dél,Teherhajó,20,17,10,481221.0,0.5882
 2026-11-09,Øresund,észak,Tanker,9,9,3,138293.0,0.3333
 2026-11-09,Øresund,észak,Teherhajó,11,11,7,90289.0,0.6364
 2026-11-10,Nagy-Balti-öv,dél,Tanker,9,8,5,636219.0,0.625
@@ -1299,7 +1299,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-10,Nagy-Balti-öv,észak,Tanker,10,10,7,863377.0,0.7
 2026-11-10,Nagy-Balti-öv,észak,Teherhajó,17,17,15,1032333.0,0.8824
 2026-11-10,Øresund,dél,Tanker,7,7,6,94418.0,0.8571
-2026-11-10,Øresund,dél,Teherhajó,22,19,8,363467.0,0.4211
+2026-11-10,Øresund,dél,Teherhajó,22,20,9,363467.0,0.45
 2026-11-10,Øresund,észak,Tanker,8,8,2,123273.0,0.25
 2026-11-10,Øresund,észak,Teherhajó,16,16,10,235044.0,0.625
 2026-11-11,Nagy-Balti-öv,dél,Tanker,9,9,8,664729.0,0.8889
@@ -1311,11 +1311,11 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-11,Øresund,észak,Tanker,4,4,1,161913.0,0.25
 2026-11-11,Øresund,észak,Teherhajó,13,13,13,183359.0,1.0
 2026-11-12,Nagy-Balti-öv,dél,Tanker,8,7,6,582654.0,0.8571
-2026-11-12,Nagy-Balti-öv,dél,Teherhajó,20,18,14,785222.0,0.7778
+2026-11-12,Nagy-Balti-öv,dél,Teherhajó,20,19,14,785222.0,0.7368
 2026-11-12,Nagy-Balti-öv,észak,Tanker,5,5,1,587201.0,0.2
 2026-11-12,Nagy-Balti-öv,észak,Teherhajó,24,24,18,1119504.0,0.75
 2026-11-12,Øresund,dél,Tanker,10,10,3,360685.0,0.3
-2026-11-12,Øresund,dél,Teherhajó,15,14,7,314362.0,0.5
+2026-11-12,Øresund,dél,Teherhajó,15,15,7,314362.0,0.4667
 2026-11-12,Øresund,észak,Tanker,7,7,2,174045.0,0.2857
 2026-11-12,Øresund,észak,Teherhajó,12,12,10,205557.0,0.8333
 2026-11-13,Nagy-Balti-öv,dél,Tanker,8,7,4,387422.0,0.5714
@@ -1331,7 +1331,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-14,Nagy-Balti-öv,észak,Tanker,9,9,4,713011.0,0.4444
 2026-11-14,Nagy-Balti-öv,észak,Teherhajó,20,20,18,998121.0,0.9
 2026-11-14,Øresund,dél,Tanker,5,5,4,47425.0,0.8
-2026-11-14,Øresund,dél,Teherhajó,23,22,13,374551.0,0.5909
+2026-11-14,Øresund,dél,Teherhajó,23,22,12,374551.0,0.5455
 2026-11-14,Øresund,észak,Tanker,4,4,0,49202.0,0.0
 2026-11-14,Øresund,észak,Teherhajó,17,17,11,309108.0,0.6471
 2026-11-15,Nagy-Balti-öv,dél,Tanker,17,14,7,1248674.0,0.5
@@ -1359,7 +1359,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-17,Øresund,észak,Tanker,4,4,0,59577.0,0.0
 2026-11-17,Øresund,észak,Teherhajó,14,14,8,177091.0,0.5714
 2026-11-18,Nagy-Balti-öv,dél,Tanker,7,6,6,433834.0,1.0
-2026-11-18,Nagy-Balti-öv,dél,Teherhajó,14,13,9,387251.0,0.6923
+2026-11-18,Nagy-Balti-öv,dél,Teherhajó,14,14,10,387251.0,0.7143
 2026-11-18,Nagy-Balti-öv,észak,Tanker,7,7,5,542169.0,0.7143
 2026-11-18,Nagy-Balti-öv,észak,Teherhajó,24,24,18,1148772.0,0.75
 2026-11-18,Øresund,dél,Tanker,8,8,6,134221.0,0.75
@@ -1371,7 +1371,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-19,Nagy-Balti-öv,észak,Tanker,10,10,8,830449.0,0.8
 2026-11-19,Nagy-Balti-öv,észak,Teherhajó,21,21,19,1169657.0,0.9048
 2026-11-19,Øresund,dél,Tanker,7,6,2,232295.0,0.3333
-2026-11-19,Øresund,dél,Teherhajó,25,22,11,478397.0,0.5
+2026-11-19,Øresund,dél,Teherhajó,25,23,12,478397.0,0.5217
 2026-11-19,Øresund,észak,Tanker,7,7,2,124149.0,0.2857
 2026-11-19,Øresund,észak,Teherhajó,20,19,16,198500.0,0.8421
 2026-11-20,Nagy-Balti-öv,dél,Tanker,11,10,8,1020922.0,0.8
@@ -1394,11 +1394,11 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-22,Nagy-Balti-öv,dél,Teherhajó,9,9,7,625708.0,0.7778
 2026-11-22,Nagy-Balti-öv,észak,Tanker,15,15,11,1051368.0,0.7333
 2026-11-22,Nagy-Balti-öv,észak,Teherhajó,23,23,18,1318316.0,0.7826
-2026-11-22,Øresund,dél,Tanker,9,9,3,296306.0,0.3333
+2026-11-22,Øresund,dél,Tanker,9,9,2,296306.0,0.2222
 2026-11-22,Øresund,dél,Teherhajó,21,19,13,346581.0,0.6842
 2026-11-22,Øresund,észak,Tanker,7,7,2,116044.0,0.2857
 2026-11-22,Øresund,észak,Teherhajó,17,17,14,195621.0,0.8235
-2026-11-23,Nagy-Balti-öv,dél,Tanker,6,4,2,523621.0,0.5
+2026-11-23,Nagy-Balti-öv,dél,Tanker,6,5,3,523621.0,0.6
 2026-11-23,Nagy-Balti-öv,dél,Teherhajó,7,7,4,415800.0,0.5714
 2026-11-23,Nagy-Balti-öv,észak,Tanker,15,15,13,1709711.0,0.8667
 2026-11-23,Nagy-Balti-öv,észak,Teherhajó,24,24,22,1532378.0,0.9167
@@ -1406,7 +1406,7 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-23,Øresund,dél,Teherhajó,22,21,12,539944.0,0.5714
 2026-11-23,Øresund,észak,Tanker,7,7,2,102507.0,0.2857
 2026-11-23,Øresund,észak,Teherhajó,15,15,10,228504.0,0.6667
-2026-11-24,Nagy-Balti-öv,dél,Tanker,9,7,4,769231.0,0.5714
+2026-11-24,Nagy-Balti-öv,dél,Tanker,9,8,5,769231.0,0.625
 2026-11-24,Nagy-Balti-öv,dél,Teherhajó,15,13,11,596818.0,0.8462
 2026-11-24,Nagy-Balti-öv,észak,Tanker,9,9,5,1097605.0,0.5556
 2026-11-24,Nagy-Balti-öv,észak,Teherhajó,11,11,9,408408.0,0.8182
@@ -1438,3 +1438,11 @@ datum,kapu,irany,csoport,atkeles,ertekelheto,megrakott,volumenindex,megrakott_ar
 2026-11-27,Øresund,dél,Teherhajó,23,19,9,374984.0,0.4737
 2026-11-27,Øresund,észak,Tanker,8,8,5,90122.0,0.625
 2026-11-27,Øresund,észak,Teherhajó,11,11,7,156579.0,0.6364
+2026-11-28,Nagy-Balti-öv,dél,Tanker,8,8,6,631840.0,0.75
+2026-11-28,Nagy-Balti-öv,dél,Teherhajó,15,11,7,856497.0,0.6364
+2026-11-28,Nagy-Balti-öv,észak,Tanker,17,17,15,1396022.0,0.8824
+2026-11-28,Nagy-Balti-öv,észak,Teherhajó,21,21,20,1651615.0,0.9524
+2026-11-28,Øresund,dél,Tanker,8,8,6,255192.0,0.75
+2026-11-28,Øresund,dél,Teherhajó,29,27,10,694373.0,0.3704
+2026-11-28,Øresund,észak,Tanker,8,8,1,184087.0,0.125
+2026-11-28,Øresund,észak,Teherhajó,14,14,10,171966.0,0.7143
