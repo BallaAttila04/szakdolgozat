@@ -159,9 +159,11 @@ def jelzesek(s: pd.DataFrame):
 SZABALY_VERZIO = 2
 # A v2 kuszobszorzoja a standardizalt elteresen. A bovulo ablak a nyugodtabb
 # nyari napokbol tanul, ezert 2,0-val tobbet jelezne, mint a v1; a szorzot
-# a monitor_v2_osszevetes.py meresei alapjan valasztottuk (valos adaton a
-# jelzesi arany nem nagyobb a v1-enel, az injektalt esemenyt legalabb annyiszor
-# eszleli).
+# a monitor_v2_osszevetes.py meresei alapjan valasztottuk: valos adaton a
+# jelzesi arany nagyjabol a v1-e (a ket kapu egyutt kisebb, a Nagy-Balti-ov
+# kisebb mertekben nagyobb), a ketnapos +/-30%-os esemenyt nagyjabol
+# ugyanannyiszor eszleli (a ket kapu egyutt 3-4 szazalekponttal kevesebbszer).
+# 2,0-nal tobbet jelez, 2,5-nel sok esemenyt elszalaszt (kalibracio_szorzo.txt).
 KUSZOB_SZORZO_V2 = 2.25
 ALAP_HETEK_MAX = 8      # unnepnap miatt ennyi hetre nezhet vissza az alapszint
 MIN_TANULO = 21         # ennyi korabbi standardizalt elteres kell a kuszobhoz

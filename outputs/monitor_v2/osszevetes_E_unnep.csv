@@ -1,0 +1,22 @@
+datum,unnep,elteres,v1_jelzes
+2025-01-01,újév,,nincs alapszint
+2025-04-17,nagycsütörtök,-0.0556,normál
+2025-04-18,nagypéntek,0.1122,normál
+2025-04-20,húsvét,0.2553,szokatlanul magas
+2025-04-21,húsvéthétfő,-0.0505,normál
+2025-05-29,áldozócsütörtök,0.0151,normál
+2025-06-05,alkotmány napja,-0.0553,normál
+2025-06-08,pünkösd,-0.1169,normál
+2025-06-09,pünkösdhétfő,-0.148,normál
+2025-12-24,szenteste,0.0588,normál
+2025-12-25,karácsony,-0.1388,normál
+2025-12-26,karácsony másnapja,-0.2936,szokatlanul alacsony
+2025-12-31,szilveszter,-0.1176,normál
+2026-01-01,újév,-0.1866,normál
+2026-04-02,nagycsütörtök,0.2111,normál
+2026-04-03,nagypéntek,0.0984,normál
+2026-04-05,húsvét,0.0521,normál
+2026-04-06,húsvéthétfő,-0.25,szokatlanul alacsony
+2026-05-14,áldozócsütörtök,0.0495,normál
+2026-05-24,pünkösd,0.1866,normál
+2026-05-25,pünkösdhétfő,-0.2019,normál

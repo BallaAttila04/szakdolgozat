@@ -1,0 +1,13 @@
+sorozat,szabaly,eszleles_21_napon_belul,median_keses_nap
+Nagy-Balti-öv,v1 napi,0.34,14.0
+Nagy-Balti-öv,v2 napi,0.4,12.0
+Nagy-Balti-öv,v2 CUSUM,0.42,11.0
+Nagy-Balti-öv,v2 napi vagy CUSUM,0.66,11.0
+Øresund,v1 napi,0.84,4.0
+Øresund,v2 napi,1.0,4.0
+Øresund,v2 CUSUM,0.8,6.5
+Øresund,v2 napi vagy CUSUM,1.0,4.0
+Mindkét kapu,v1 napi,0.94,6.0
+Mindkét kapu,v2 napi,0.76,6.0
+Mindkét kapu,v2 CUSUM,0.66,7.0
+Mindkét kapu,v2 napi vagy CUSUM,0.96,6.5

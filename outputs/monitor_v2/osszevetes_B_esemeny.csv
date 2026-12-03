@@ -1,0 +1,31 @@
+sorozat,esemeny,szabaly,eszleles
+Nagy-Balti-öv,"+30%, 2 nap",v1,0.713
+Nagy-Balti-öv,"+30%, 2 nap","v2 (alap, szorzo 2.25)",0.72
+Nagy-Balti-öv,"+30%, 2 nap","v2, szorzo 2,0",0.78
+Nagy-Balti-öv,"+30%, 2 nap","v2, 42 tanulonap",0.613
+Nagy-Balti-öv,"+30%, 2 nap","v2, kozepre nelkul",0.693
+Nagy-Balti-öv,"-30%, 2 nap",v1,0.607
+Nagy-Balti-öv,"-30%, 2 nap","v2 (alap, szorzo 2.25)",0.62
+Nagy-Balti-öv,"-30%, 2 nap","v2, szorzo 2,0",0.74
+Nagy-Balti-öv,"-30%, 2 nap","v2, 42 tanulonap",0.513
+Nagy-Balti-öv,"-30%, 2 nap","v2, kozepre nelkul",0.587
+Øresund,"+30%, 2 nap",v1,0.753
+Øresund,"+30%, 2 nap","v2 (alap, szorzo 2.25)",0.76
+Øresund,"+30%, 2 nap","v2, szorzo 2,0",0.84
+Øresund,"+30%, 2 nap","v2, 42 tanulonap",0.653
+Øresund,"+30%, 2 nap","v2, kozepre nelkul",0.76
+Øresund,"-30%, 2 nap",v1,0.733
+Øresund,"-30%, 2 nap","v2 (alap, szorzo 2.25)",0.727
+Øresund,"-30%, 2 nap","v2, szorzo 2,0",0.813
+Øresund,"-30%, 2 nap","v2, 42 tanulonap",0.58
+Øresund,"-30%, 2 nap","v2, kozepre nelkul",0.8
+Mindkét kapu,"+30%, 2 nap",v1,0.907
+Mindkét kapu,"+30%, 2 nap","v2 (alap, szorzo 2.25)",0.873
+Mindkét kapu,"+30%, 2 nap","v2, szorzo 2,0",0.887
+Mindkét kapu,"+30%, 2 nap","v2, 42 tanulonap",0.753
+Mindkét kapu,"+30%, 2 nap","v2, kozepre nelkul",0.867
+Mindkét kapu,"-30%, 2 nap",v1,0.98
+Mindkét kapu,"-30%, 2 nap","v2 (alap, szorzo 2.25)",0.947
+Mindkét kapu,"-30%, 2 nap","v2, szorzo 2,0",0.973
+Mindkét kapu,"-30%, 2 nap","v2, 42 tanulonap",0.813
+Mindkét kapu,"-30%, 2 nap","v2, kozepre nelkul",0.927

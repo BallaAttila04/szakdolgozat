@@ -1,0 +1,5 @@
+2.0 jelzesi arany {'Nagy-Balti-öv': np.float64(0.079), 'Øresund': np.float64(0.121), 'Mindkét kapu': np.float64(0.121)} eszleles {'Nagy-B +30%': 0.79, 'Nagy-B -30%': 0.8, 'Øresun +30%': 0.89, 'Øresun -30%': 0.88, 'Mindké +30%': 0.94, 'Mindké -30%': 0.96}
+2.25 jelzesi arany {'Nagy-Balti-öv': np.float64(0.071), 'Øresund': np.float64(0.086), 'Mindkét kapu': np.float64(0.071)} eszleles {'Nagy-B +30%': 0.75, 'Nagy-B -30%': 0.7, 'Øresun +30%': 0.76, 'Øresun -30%': 0.71, 'Mindké +30%': 0.95, 'Mindké -30%': 0.94}
+2.5 jelzesi arany {'Nagy-Balti-öv': np.float64(0.029), 'Øresund': np.float64(0.057), 'Mindkét kapu': np.float64(0.057)} eszleles {'Nagy-B +30%': 0.68, 'Nagy-B -30%': 0.39, 'Øresun +30%': 0.7, 'Øresun -30%': 0.54, 'Mindké +30%': 0.88, 'Mindké -30%': 0.85}
+
+[exited with code 0]
