@@ -293,11 +293,19 @@ FO_SZABALYOK = ([("R1", KUSZOB_SZORZO), ("R0fix", KUSZOB_SZORZO)]
 
 # --- Adatok ------------------------------------------------------------------
 
+def v1_fajl(mon: Path, nev: str) -> Path:
+    """A monitor v2 mellett a dolgozat (v1) szabalyanak bemenete/kimenete a
+    *_v1 fajlokban marad; ha van ilyen, a backtest azt hasznalja, igy a
+    dolgozat szamai a monitor-v2 ag-on is reprodukalhatok."""
+    f = mon / nev.replace(".csv", "_v1.csv")
+    return f if f.exists() else mon / nev
+
+
 def beolvas(mon: Path):
-    tabla = pd.read_csv(mon / "kapuvonal_napi.csv", dtype={"datum": str})
+    tabla = pd.read_csv(v1_fajl(mon, "kapuvonal_napi.csv"), dtype={"datum": str})
     s = monitor.sorozatok(tabla)
     tort = pd.read_csv(mon / megrakottsag.TORTENET.name, dtype={"nap": str})
-    resz = pd.read_csv(mon / megrakottsag.RESZLETES.name, dtype={"datum": str})
+    resz = pd.read_csv(v1_fajl(mon, megrakottsag.RESZLETES.name), dtype={"datum": str})
     r = megrakottsag.relativ(resz, megrakottsag.hajo_max(tort))
     kusz = megrakottsag.kuszobok(r)
     mt = megrakottsag.napi_tabla(r, kusz)          # csak memoriaban, nem irjuk ki
@@ -604,7 +612,7 @@ def main():
     # ===== 1. REPRODUKCIO =====================================================
     print("\n=== 1. Reprodukcio (ellenorzes) ===")
     rep = []
-    ref_mt = pd.read_csv(args.monitor / megrakottsag.NAPI.name, dtype={"datum": str})
+    ref_mt = pd.read_csv(v1_fajl(args.monitor, megrakottsag.NAPI.name), dtype={"datum": str})
     kulcs = ["datum", "kapu", "irany", "csoport"]
     mm = ref_mt.merge(mt, on=kulcs, how="outer", suffixes=("_ref", "_uj"), indicator=True)
     e_mt = int((mm["_merge"] != "both").sum())
@@ -615,11 +623,11 @@ def main():
                 "sorok": len(ref_mt), "jelzes_elteres": "", "barmely_mezo_elteres": e_mt})
 
     j_mon, kusz_mon, _ = monitor.jelzesek(s)
-    n, dj, de = osszevet(j_mon, args.monitor / "jelzesek.csv")
+    n, dj, de = osszevet(j_mon, v1_fajl(args.monitor, "jelzesek.csv"))
     rep.append({"ellenorzes": "monitor.jelzesek() vs jelzesek.csv", "sorok": n,
                 "jelzes_elteres": dj, "barmely_mezo_elteres": de})
     jm_mon, kuszm_mon, _ = monitor.jelzesek(ms)
-    n, dj, de = osszevet(jm_mon, args.monitor / "jelzesek_megrakottsag.csv")
+    n, dj, de = osszevet(jm_mon, v1_fajl(args.monitor, "jelzesek_megrakottsag.csv"))
     rep.append({"ellenorzes": "monitor.jelzesek(gordulo) vs jelzesek_megrakottsag.csv",
                 "sorok": n, "jelzes_elteres": dj, "barmely_mezo_elteres": de})
 
@@ -650,7 +658,7 @@ def main():
                                    "jelzes_uj": [CIMKE[int(c)] for c in cl]}))
     sajat = pd.concat(sajat)
     for fajl in ("jelzesek.csv", "jelzesek_megrakottsag.csv"):
-        ref = pd.read_csv(args.monitor / fajl, dtype={"datum": str})
+        ref = pd.read_csv(v1_fajl(args.monitor, fajl), dtype={"datum": str})
         m = ref.merge(sajat, on=["datum", "sorozat"], how="left")
         rep.append({"ellenorzes": f"sajat vektorizalt motor (retrospektiv) vs {fajl}",
                     "sorok": len(ref), "jelzes_elteres": int((m.jelzes != m.jelzes_uj).sum()),

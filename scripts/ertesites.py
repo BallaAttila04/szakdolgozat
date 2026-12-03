@@ -5,10 +5,16 @@ A napi futas utan fut. A legutolso feldolgozott nap "szokatlanul magas /
 alacsony" jelzeseire issue-t nyit; a GitHub errol e-mailt kuld a repo
 gazdajanak, titkos kulcs nem kell (a workflow sajat GITHUB_TOKEN-je eleg).
 
-Duplikacio elleni szabaly: egy sorozat + irany (magas/alacsony) parhoz
-egyszerre legfeljebb egy nyitott issue tartozik. Ha a jelzes masnap is
-fennall, az issue egy megjegyzest kap (naponta legfeljebb egyet), uj issue
-nem nyilik. Ha a sorozat visszaall normalra, az issue megjegyzessel lezarul.
+v2 szabaly (egy esemeny = egy issue):
+  - A futas MINDEN uj napjat idorendben vegignezi (allapot.json "uj_napok"),
+    nem csak az utolsot: ket uj nap eseten a kozbulso nap jelzese sem vesz el.
+  - Egy sorozat + jelzes (szokatlanul magas / alacsony / tartos emelkedes /
+    tartos csokkenes) parhoz legfeljebb egy nyitott issue tartozik. Amig a
+    jelzes fennall, NEM kap napi megjegyzest (egy esemenyrol ket level jon:
+    nyitas es lezaras).
+  - Ha a sorozat egy napon mar nem jelez, az issue lezarul, a lezaro
+    megjegyzes megadja az esemeny elso es utolso napjat.
+  - Unnepnapon es a tanulasi idoszakban nincs jelzes, es ez nem zar le issue-t.
 
 Hasznalat:
     python ertesites.py                 # a workflowban, GH_TOKEN-nel
@@ -36,7 +42,12 @@ except AttributeError:
 
 MONITOR = KIMENET / "monitor"
 CIMKE = "monitor-jelzes"
-FAJLOK = ["jelzesek.csv", "jelzesek_megrakottsag.csv"]
+# v2: e-mailes ertesites csak a harom napi forgalmi sorozatra jar. A 7 napos
+# megrakottsagi sorozatok gordulo osszegek, egy esemenyt napokig jeleznek, es a
+# forgalmi jelzest ismetlik; ezek csak az iranyitopulton latszanak. Ha megis
+# kellenek: ERTESITES_MEGRAKOTTSAG = True.
+ERTESITES_MEGRAKOTTSAG = False
+FAJLOK = ["jelzesek.csv"] + (["jelzesek_megrakottsag.csv"] if ERTESITES_MEGRAKOTTSAG else [])
 OLDAL = "https://ballaattila04.github.io/szakdolgozat/#monitor"
 DASHBOARD = "https://ballaattila04.github.io/szakdolgozat/dashboard.html"
 
@@ -55,29 +66,58 @@ def cim(sorozat, jelzes, teszt=False):
     return f"[{'Monitor-teszt' if teszt else 'Monitor'}] {sorozat}: {jelzes}"
 
 
-def aktiv_jelzesek(mappa: Path):
+def napi_tablak(mappa: Path):
+    """Az osszes jelzes-sor egy tablaban, es az ertesitendo napok listaja."""
     allapot = json.loads((mappa / "allapot.json").read_text(encoding="utf-8"))
-    nap = allapot["utolso_nap"]
-    sorok, mind = [], set()
+    t = []
     for f in FAJLOK:
-        if not (mappa / f).exists():
-            continue
-        j = pd.read_csv(mappa / f, dtype={"datum": str})
-        mind |= set(j["sorozat"])
-        u = j[(j.datum == nap) & j.jelzes.str.startswith("szokatlanul")]
-        sorok += u.to_dict("records")
-    return nap, sorok, mind
+        if (mappa / f).exists():
+            t.append(pd.read_csv(mappa / f, dtype={"datum": str}, keep_default_na=False))
+    j = pd.concat(t, ignore_index=True) if t else pd.DataFrame()
+    for c in ("tartos", "fo_ok", "megjegyzes"):
+        if c not in j:
+            j[c] = ""
+    napok = allapot.get("uj_napok")
+    if napok is None:                      # regi allapot.json: csak az utolso nap
+        napok = [allapot["utolso_nap"]]
+    return sorted(napok), j
 
 
-def torzs(r, nap):
-    return (f"A napi monitor jelzést adott a(z) **{nap}** napra.\n\n"
-            f"| sorozat | érték | alapszint (4 hét azonos napja) | eltérés | küszöb |\n"
-            f"|---|---|---|---|---|\n"
-            f"| {r['sorozat']} | {r['ertek']} | {r['alapszint']:.1f} | {r['elteres']:+.1%} | "
-            f"±{r['kuszob']:.1%} |\n\n"
-            f"Minősítés: **{r['jelzes']}**. Részletek: {OLDAL} · dashboard: {DASHBOARD}\n\n"
-            f"_Automatikus értesítés (napi_monitor.yml). Amíg a jelzés fennáll, ez az "
-            f"issue naponta egy megjegyzést kap; ha a sorozat visszaáll normálra, lezárul._")
+def aktiv(j: pd.DataFrame, nap: str) -> list:
+    """Az adott nap jelzesei: (cim-kulcs, sor). Egy sorbol ketto is lehet
+    (napi kuszob es tartos valtozas egyszerre)."""
+    ki = []
+    egyiranyu = {"szokatlanul magas": "tartós emelkedés", "szokatlanul alacsony": "tartós csökkenés"}
+    for r in j[j["datum"] == nap].to_dict("records"):
+        napi = str(r["jelzes"]).startswith("szokatlanul")
+        if napi:
+            ki.append((r["jelzes"], r))
+        # ha a tartos valtozas ugyanabba az iranyba mutat, mint az aznapi jelzes,
+        # nem nyit kulon issue-t (egy esemenyrol egy level)
+        if r.get("tartos") and not (napi and egyiranyu[r["jelzes"]] == r["tartos"]):
+            ki.append((r["tartos"], r))
+    return ki
+
+
+def _szam(v, minta="{:.1f}"):
+    try:
+        return minta.format(float(v))
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def torzs(r, nap, jelzes):
+    ok = f"\n\nFő ok: **{r['fo_ok']}**" if r.get("fo_ok") else ""
+    megj = f"\n\n⚠ {r['megjegyzes']}" if r.get("megjegyzes") else ""
+    return (f"A napi monitor jelzést adott: **{nap}**, {r['sorozat']}.\n\n"
+            f"| érték | alapszint (4 hét azonos napja) | eltérés | aznapi küszöb |\n"
+            f"|---|---|---|---|\n"
+            f"| {_szam(r['ertek'], '{:.0f}')} | {_szam(r['alapszint'])} | "
+            f"{_szam(r['elteres'], '{:+.1%}')} | ±{_szam(r['kuszob'], '{:.1%}')} |\n\n"
+            f"Minősítés: **{jelzes}**.{ok}{megj}\n\n"
+            f"Részletek: {OLDAL} · dashboard: {DASHBOARD}\n\n"
+            f"_Automatikus értesítés (napi_monitor.yml). Amíg a jelzés fennáll, az issue "
+            f"nem kap napi megjegyzést; amikor a sorozat már nem jelez, lezárul._")
 
 
 def main():
@@ -86,56 +126,72 @@ def main():
     ap.add_argument("--mappa", type=Path, default=MONITOR)
     ap.add_argument("--szaraz", action="store_true", help="Semmit nem modosit a GitHubon")
     ap.add_argument("--teszt", action="store_true", help="Mesterseges teszt-jelzes")
+    ap.add_argument("--napok", nargs="*", help="Ezeket a napokat nezi vegig (alap: allapot.json uj_napok)")
     args = ap.parse_args()
 
     if args.teszt:
         nap = datetime.now(timezone.utc).date().isoformat()
-        aktiv = [{"sorozat": "Megrakott tanker (7 nap)", "ertek": 30, "alapszint": 50.0,
-                  "elteres": -0.4, "kuszob": 0.25, "jelzes": "szokatlanul alacsony"}]
-        mind = {"Megrakott tanker (7 nap)"}
+        j = pd.DataFrame([{"datum": nap, "sorozat": "Megrakott tanker (7 nap)", "ertek": 30,
+                           "alapszint": 50.0, "elteres": -0.4, "kuszob": 0.25,
+                           "jelzes": "szokatlanul alacsony", "tartos": "", "fo_ok": "", "megjegyzes": ""}])
+        napok = [nap]
     else:
-        nap, aktiv, mind = aktiv_jelzesek(args.mappa)
-    print(f"Utolso nap: {nap}; aktiv jelzes: {len(aktiv)}")
+        napok, j = napi_tablak(args.mappa)
+    if args.napok:
+        napok = sorted(args.napok)
+    print(f"Ertesitendo napok: {', '.join(napok) or '-'}")
 
     gh("label", "create", CIMKE, "--color", "D93F0B", "--force",
        "--description", "A napi forgalmi monitor automatikus jelzese", szaraz=args.szaraz)
     nyitott = json.loads(gh("issue", "list", "--label", CIMKE, "--state", "open",
-                            "--json", "number,title", "--limit", "200",
+                            "--json", "number,title,body", "--limit", "200",
                             szaraz=args.szaraz, kimenet=True) or "[]") if not args.szaraz \
         else []
-    nyitott = {i["title"]: i["number"] for i in nyitott}
+    nyitott = {i["title"]: {"szam": i["number"], "kezdet": None} for i in nyitott}
+    sorozatok = set(j["sorozat"]) if not j.empty else set()
 
-    aktiv_cimek = set()
-    for r in aktiv:
-        c = cim(r["sorozat"], r["jelzes"], args.teszt)
-        aktiv_cimek.add(c)
-        if c in nyitott:
-            szam = nyitott[c]
-            megj = json.loads(gh("issue", "view", str(szam), "--json", "body,comments",
-                                 szaraz=args.szaraz, kimenet=True) or '{"comments": []}')
-            # az adott nap mar szerepel az issue szovegeben vagy egy megjegyzesben
-            if nap in megj.get("body", "") or any(nap in m.get("body", "")
-                                                  for m in megj.get("comments", [])):
-                print(f"  #{szam} mar tartalmazza a(z) {nap} napot - nincs teendo")
+    for nap in napok:
+        akt = aktiv(j, nap)
+        aktiv_cimek = set()
+        for jelzes, r in akt:
+            c = cim(r["sorozat"], jelzes, args.teszt)
+            aktiv_cimek.add(c)
+            if c in nyitott:
+                if nyitott[c]["kezdet"] is None:
+                    nyitott[c]["kezdet"] = "korábbi futás"
+                nyitott[c]["utolso"] = nap
+                print(f"  {nap}: #{nyitott[c]['szam']} tovabbra is fennall (nincs megjegyzes)")
                 continue
-            gh("issue", "comment", str(szam), "--body",
-               f"Továbbra is fennáll: **{nap}** – érték {r['ertek']}, alapszint "
-               f"{r['alapszint']:.1f}, eltérés {r['elteres']:+.1%}.", szaraz=args.szaraz)
-            print(f"  #{szam}: megjegyzes ({nap})")
-        else:
-            gh("issue", "create", "--title", c, "--label", CIMKE, "--body", torzs(r, nap),
-               szaraz=args.szaraz)
-            print(f"  uj issue: {c}")
-
-    # a mar nem aktiv jelzesek issue-inak lezarasa (a teszt-issue-kat a teszt nem zarja)
-    for c, szam in nyitott.items():
-        if c in aktiv_cimek or c.startswith("[Monitor-teszt]") != args.teszt:
-            continue
-        sorozat = c.split("] ", 1)[1].rsplit(": ", 1)[0]
-        if sorozat in mind:
-            gh("issue", "close", str(szam), "--comment",
-               f"A(z) {nap} napon a sorozat már nem jelez – lezárva.", szaraz=args.szaraz)
-            print(f"  #{szam} lezarva: {c}")
+            gh("issue", "create", "--title", c, "--label", CIMKE,
+               "--body", torzs(r, nap, jelzes), szaraz=args.szaraz)
+            nyitott[c] = {"szam": "uj", "kezdet": nap, "utolso": nap}
+            print(f"  {nap}: uj issue: {c}")
+        # lezaras: a sorozatnak van aznapi sora, es az mar nem jelez (unnepnap es
+        # tanulasi idoszak nem zar le)
+        napi = j[j["datum"] == nap]
+        nem_zar = set(napi[napi["jelzes"].isin(["ünnepnap", "tanulási időszak",
+                                                "nincs alapszint"])]["sorozat"])
+        van_sor = set(napi["sorozat"])
+        for c, info in list(nyitott.items()):
+            if c in aktiv_cimek or c.startswith("[Monitor-teszt]") != args.teszt:
+                continue
+            sorozat = c.split("] ", 1)[1].rsplit(": ", 1)[0]
+            if sorozat in sorozatok and sorozat in van_sor and sorozat not in nem_zar:
+                tart = (f" A jelzés {info['kezdet']} – {info.get('utolso', '?')} között állt fenn."
+                        if info.get("kezdet") and info["kezdet"] != "korábbi futás" else "")
+                if info["szam"] == "uj":
+                    # ugyanebben a futasban nyilt: a szamot le kell kerdezni
+                    if args.szaraz:
+                        print(f"  {nap}: [szaraz] lezarna: {c}")
+                        del nyitott[c]
+                        continue
+                    lista = json.loads(gh("issue", "list", "--label", CIMKE, "--state", "open",
+                                          "--json", "number,title", "--limit", "200", kimenet=True))
+                    info["szam"] = next(i["number"] for i in lista if i["title"] == c)
+                gh("issue", "close", str(info["szam"]), "--comment",
+                   f"A(z) {nap} napon a sorozat már nem jelez – lezárva.{tart}", szaraz=args.szaraz)
+                print(f"  {nap}: #{info['szam']} lezarva: {c}")
+                del nyitott[c]
     return 0
 
 

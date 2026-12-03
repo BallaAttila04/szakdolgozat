@@ -49,8 +49,10 @@ def ellenoriz(nev, kapott, vart):
         print(f"  HIBA  {nev}: kapott {kapott!r}, vart {vart!r}")
 
 
-def iranyok(df, k):
-    return list(atkelesek(df, k)["irany"])
+def iranyok(df, k, szur=True):
+    """szur=False: ide-oda szures nelkul - a geometriai esetek (vonalon fekvo
+    pont, vegpontok) gyors oda-vissza nyomvonallal tesztelik a hatarokat."""
+    return list(atkelesek(df, k, None if szur else 0)["irany"])
 
 
 # Ferde szakasz (DNY -> EK), kb. 0,2 x 0,2 fok; a -> b-tol balra = eszaknyugat
@@ -83,9 +85,26 @@ ellenoriz("atkeles az a vegpont elott", iranyok(d, FERDE), [])
 d = nyom([(55.11, 11.09), (55.30, 11.10)])
 ellenoriz("csak az egyik pozicio esik a szakasz hatarai koze", iranyok(d, FERDE), [])
 
-# 4. oda-vissza (pl. komp): ket atkeles, ellentetes irannyal
+# 4. oda-vissza: percen beluli ingadozas a vonalon (v2: ide-oda szures)
 d = nyom([(55.11, 11.09), (55.09, 11.11), (55.11, 11.09), (55.09, 11.11)])
-ellenoriz("oda-vissza-oda: harom atkeles", iranyok(d, FERDE), ["DK", "ÉNy", "DK"])
+ellenoriz("oda-vissza-oda percek alatt: egy (a vegso) atkeles", iranyok(d, FERDE), ["DK"])
+ellenoriz("oda-vissza-oda szures nelkul (v1): harom atkeles",
+          list(atkelesek(d, FERDE, min_oldalvaltas_mp=0)["irany"]), ["DK", "ÉNy", "DK"])
+d = nyom([(55.11, 11.09) if i % 2 == 0 else (55.09, 11.11) for i in range(30)], lepes=20)
+ellenoriz("29 oldalvaltas 10 perc alatt (2026-07-17 tipusu eset): egy atkeles",
+          iranyok(d, FERDE), ["DK"])
+d = nyom([(55.11, 11.09) if i % 2 == 0 else (55.09, 11.11) for i in range(29)], lepes=20)
+ellenoriz("28 oldalvaltas: a hajo visszaert, nincs atkeles", iranyok(d, FERDE), [])
+d = nyom([(55.11, 11.09, 0), (55.09, 11.11, 60), (55.09, 11.11, 2400),
+          (55.11, 11.09, 2460)])
+ellenoriz("valodi visszafordulas 40 perc utan: ket atkeles", iranyok(d, FERDE), ["DK", "ÉNy"])
+d = nyom([(55.11, 11.09, 0), (55.09, 11.11, 60), (55.09, 11.11, 1800),
+          (55.11, 11.09, 1860)])
+ellenoriz("visszalepes pontosan 30 perc utan: kioltja (zart hatar)", iranyok(d, FERDE), [])
+d = pd.concat([nyom([(55.11, 11.09), (55.09, 11.11)], mmsi=1),
+               nyom([(55.09, 11.11), (55.11, 11.09)], mmsi=2)])
+ellenoriz("ket hajo ellentetes atkelese nem oltja ki egymast",
+          sorted(iranyok(d, FERDE)), ["DK", "ÉNy"])
 
 # 5. idores
 d = nyom([(55.11, 11.09, 0), (55.09, 11.11, MAX_RES_MP + 1)])
@@ -96,14 +115,14 @@ ellenoriz("res == MAX_RES_MP: atkeles (a hatar zart)", iranyok(d, FERDE), ["DK"]
 # 6. szelessegi kor: a regi szabaly (elotte < lat <= utana -> eszak)
 d = nyom([(55.39, 11.0), (55.40, 11.0), (55.41, 11.0), (55.40, 11.0), (55.39, 11.0)])
 ellenoriz("szelessegi kor: a vonalon fekvo pont az eszaki oldal",
-          iranyok(d, SZEL), ["észak", "dél"])
+          iranyok(d, SZEL, szur=False), ["észak", "dél"])
 ellenoriz("szelessegi kor = a regi, szelesseg-alapu hivas (atkelesek(df, 55.40))",
           atkelesek(d, 55.40).to_csv(index=False), atkelesek(d, SZEL).to_csv(index=False))
 d = nyom([(55.39, 10.59), (55.41, 10.59)])
 ellenoriz("szelessegi kor: a nyugati vegen kivul", iranyok(d, SZEL), [])
 d = nyom([(55.39, 10.60), (55.41, 10.60), (55.39, 11.35), (55.41, 11.35)], lepes=10)
 ellenoriz("szelessegi kor: pontosan a vegpontok hosszusagan (zart hatar)",
-          iranyok(d, SZEL), ["észak", "dél", "észak"])
+          iranyok(d, SZEL, szur=False), ["észak", "dél", "észak"])
 ellenoriz("KAPUK alak: szelessegi kornel (lat, lon0, lon1)", SZEL.ertek, (55.40, 10.60, 11.35))
 
 # 7. forditott vegpontsorrend + felcserelt iranynevek = ugyanaz, a vonalon fekvo
@@ -120,7 +139,7 @@ ellenoriz("forditott ferde szakasz, vonalon fekvo ponttal",
 
 # 8. delibab-kapu: nyugat fele haladva az elso iranynev
 d = nyom([(54.60, 11.17), (54.60, 11.13), (54.60, 11.17)])
-ellenoriz("delibab-kapu: nyugat, majd kelet", iranyok(d, DELI), ["nyugat", "kelet"])
+ellenoriz("delibab-kapu: nyugat, majd kelet", iranyok(d, DELI, szur=False), ["nyugat", "kelet"])
 d = nyom([(54.40, 11.17), (54.40, 11.13)])
 ellenoriz("delibab-kapu: a deli vegponton kivul", iranyok(d, DELI), [])
 

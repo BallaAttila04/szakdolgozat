@@ -2,62 +2,69 @@
  "utolso_nap": "2026-11-30",
  "napok_szama": 183,
  "elso_nap": "2026-06-01",
- "frissitve_utc": "2026-12-03T02:59:28+00:00",
+ "uj_napok": [],
+ "frissitve_utc": "2026-12-03T12:05:19+00:00",
  "kuszob": {
-  "Mindkét kapu": 0.2093,
-  "Nagy-Balti-öv": 0.3449,
-  "Øresund": 0.2888
+  "Mindkét kapu": 0.2386,
+  "Nagy-Balti-öv": 0.3675,
+  "Øresund": 0.3415
  },
  "zajszint": {
-  "Mindkét kapu": {
-   "napok": 162,
-   "median_abs_elteres": 0.0734,
-   "robusztus_szoras": 0.1046,
-   "p90_abs_elteres": 0.2181
-  },
   "Nagy-Balti-öv": {
-   "napok": 162,
-   "median_abs_elteres": 0.1174,
-   "robusztus_szoras": 0.1724,
-   "p90_abs_elteres": 0.2784
+   "napok": 161,
+   "robusztus_szoras": 1.2113,
+   "kozep": 0.0693,
+   "skala": "darab"
   },
   "Øresund": {
-   "napok": 162,
-   "median_abs_elteres": 0.0962,
-   "robusztus_szoras": 0.1444,
-   "p90_abs_elteres": 0.2605
+   "napok": 161,
+   "robusztus_szoras": 1.0183,
+   "kozep": 0.0,
+   "skala": "darab"
+  },
+  "Mindkét kapu": {
+   "napok": 161,
+   "robusztus_szoras": 1.0602,
+   "kozep": -0.0731,
+   "skala": "darab"
   }
  },
  "alap_hetek": 4,
  "min_alapnap": 3,
  "kuszob_szorzo": 2.0,
+ "szabaly_verzio": 2,
+ "kuszob_szorzo_v2": 2.25,
+ "alap_hetek_max": 8,
+ "min_tanulo": 21,
+ "cusum_k": 0.5,
+ "cusum_h": 5.0,
  "kuszob_megrakottsag": {
-  "Megrakott tanker (7 nap)": 0.1617,
-  "Megrakott teherhajó (7 nap)": 0.1791,
-  "Tanker-volumen (7 nap, 1000 m³)": 0.2347
+  "Megrakott tanker (7 nap)": 0.1767,
+  "Megrakott teherhajó (7 nap)": 0.1975,
+  "Tanker-volumen (7 nap, 1000 m³)": 0.2632
  },
  "zajszint_megrakottsag": {
   "Megrakott tanker (7 nap)": {
    "napok": 156,
-   "median_abs_elteres": 0.0557,
-   "robusztus_szoras": 0.0808,
-   "p90_abs_elteres": 0.1405
+   "robusztus_szoras": 0.8973,
+   "kozep": 0.139,
+   "skala": "darab"
   },
   "Megrakott teherhajó (7 nap)": {
    "napok": 156,
-   "median_abs_elteres": 0.0585,
-   "robusztus_szoras": 0.0896,
-   "p90_abs_elteres": 0.1203
+   "robusztus_szoras": 1.6362,
+   "kozep": -0.0798,
+   "skala": "darab"
   },
   "Tanker-volumen (7 nap, 1000 m³)": {
    "napok": 156,
-   "median_abs_elteres": 0.0794,
-   "robusztus_szoras": 0.1173,
-   "p90_abs_elteres": 0.1873
+   "robusztus_szoras": 0.117,
+   "kozep": 0.0029,
+   "skala": "relativ"
   }
  },
  "megrakott_kuszob_relativ_merules": {
-  "Tanker": 0.8134,
+  "Tanker": 0.8055,
   "Teherhajó": 0.7901
  },
  "gordulo_nap": 7,

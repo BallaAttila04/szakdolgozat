@@ -14,9 +14,12 @@ A nyers es a napi Parquet NEM kerul a repoba, csak ez a harom fajl.
 
 Alapszint: az elozo 4 het azonos hetnapjanak (d-7, d-14, d-21, d-28)
 mediánja; legalabb MIN_ALAPNAP ilyen nap kell, kulonben nincs jelzes.
-Jelzes: |ertek / alapszint - 1| > kuszob. A kuszobot nem irjuk be kezzel:
-a teljes eddigi idosor relativ elteresenek robusztus szorasabol szamoljuk
-(KUSZOB_SZORZO x 1,4826 x MAD), sorozatonkent kulon.
+Jelzes (v2, jelzesek_v2): a standardizalt elteres (ertek - alapszint) /
+sqrt(alapszint) a CSAK korabbi napokbol tanult robusztus szoras
+KUSZOB_SZORZO_V2-szeresen kivul esik; mellette ketoldalu CUSUM a tartos
+valtozasra, unnepnap-kezeles es fo ok (ld. a "v2 jelzesi szabaly" szakaszt).
+A v1 szabaly (jelzesek(): |ertek / alapszint - 1| > KUSZOB_SZORZO x 1,4826 x
+MAD a teljes idosorbol) a dolgozat 89d4af3 allapota; a backtest.py ezt meri.
 
 A figyelt sorozatok a kereskedelmi (teherhajo + tanker) atkelesek kapunkent
 es a ket kapu osszesen - a szabadidos hajozas a csatornalezarasra
@@ -131,6 +134,193 @@ def jelzesek(s: pd.DataFrame):
     return j, kuszob, zaj
 
 
+# --- v2 jelzesi szabaly ------------------------------------------------------
+#
+# A v1 (jelzesek(), a dolgozat 89d4af3 allapota) negy ponton valtozik:
+#  1. A kuszob csak a mult napokbol tanul (bovulo ablak): a d nap minositese
+#     a d elotti napokbol szamolt kuszobot hasznalja, ezert egy korabbi nap
+#     minositese kesobb mar nem valtozik (K13). Az elso MIN_TANULO nap
+#     alapszinttel "tanulasi idoszak", ilyenkor nincs jelzes.
+#  2. Darabszam-alapu proba: a napi atkelesszam veletlen ingadozasa a szam
+#     negyzetgyokevel no, ezert az elterest a varhato ertek gyokevel
+#     standardizaljuk (z = (x - mu) / sqrt(mu), kvazi-Poisson), es a
+#     tulszorast a multbol becsuljuk. Kisebb varhato szamnal igy a relativ
+#     kuszob magatol szelesebb. A nem darabszam sorozatnal (volumen) marad a
+#     relativ elteres.
+#  3. Tartos valtozas: ketoldalu CUSUM a standardizalt elteresen (k, h), a
+#     napi forgalmi sorozatokon. Egy enyhe, de napokig tarto eltolodast is
+#     jelez, amit a napi kuszob nem lat.
+#  4. Unnepnap: a dan munkaszuneti napok (es szenteste, szilveszter) nem
+#     jeleznek, es kimaradnak az alapszintbol es a tanulasbol; helyettuk
+#     tovabbi hetekre nezunk vissza (legfeljebb ALAP_HETEK_MAX).
+# Minden jelzeshez a fo_ok() megadja, melyik kapu / hajotipus / irany adja
+# az elteres legnagyobb reszet.
+
+SZABALY_VERZIO = 2
+# A v2 kuszobszorzoja a standardizalt elteresen. A bovulo ablak a nyugodtabb
+# nyari napokbol tanul, ezert 2,0-val tobbet jelezne, mint a v1; a szorzot
+# a monitor_v2_osszevetes.py meresei alapjan valasztottuk (valos adaton a
+# jelzesi arany nem nagyobb a v1-enel, az injektalt esemenyt legalabb annyiszor
+# eszleli).
+KUSZOB_SZORZO_V2 = 2.25
+ALAP_HETEK_MAX = 8      # unnepnap miatt ennyi hetre nezhet vissza az alapszint
+MIN_TANULO = 21         # ennyi korabbi standardizalt elteres kell a kuszobhoz
+KOZEPRE = True          # a z a mult elteresek mediánjahoz kepest (False: nullahoz)
+CUSUM_K = 0.5           # a CUSUM toleranciaja (z-egysegben)
+CUSUM_H = 5.0           # a CUSUM jelzesi hatara (z-egysegben)
+
+
+def _husvet(ev: int) -> date:
+    """Husvetvasarnap (Gergely-naptar, anonim algoritmus)."""
+    a, b, c = ev % 19, ev // 100, ev % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l_) // 451
+    ho = (h + l_ - 7 * m + 114) // 31
+    nap = (h + l_ - 7 * m + 114) % 31 + 1
+    return date(ev, ho, nap)
+
+
+def unnepnapok(ev: int) -> dict:
+    """Dan munkaszuneti napok (a 2024 ota megszunt Store Bededag nelkul),
+    plusz szenteste, szilveszter es az alkotmany napja (a legtobb munkahely
+    zarva). A 2025-2026-os kitolto napokon ezeken a napi elteres atlagosan
+    nagyobb volt, kulonosen karacsonykor es ujevkor (ld. monitor_v2_osszevetes)."""
+    h = _husvet(ev)
+    return {date(ev, 1, 1): "újév", h - timedelta(3): "nagycsütörtök",
+            h - timedelta(2): "nagypéntek", h: "húsvét", h + timedelta(1): "húsvéthétfő",
+            h + timedelta(39): "áldozócsütörtök", h + timedelta(49): "pünkösd",
+            h + timedelta(50): "pünkösdhétfő", date(ev, 6, 5): "alkotmány napja",
+            date(ev, 12, 24): "szenteste", date(ev, 12, 25): "karácsony",
+            date(ev, 12, 26): "karácsony másnapja", date(ev, 12, 31): "szilveszter"}
+
+
+def _unnep(d: date):
+    return unnepnapok(d.year).get(d)
+
+
+def jelzesek_v2(s: pd.DataFrame, darab=None, cusum=True, unnep=True, min_tanulo=None,
+                kozepre=None, szorzo=None):
+    """v2 jelzes minden sorozatra (datum x sorozat tabla, mint a v1-nel).
+
+    darab: azon sorozatok halmaza, amelyek darabszamok (None = mind).
+    Kimenet oszlopai: a v1-eseken (datum, sorozat, ertek, alapnapok,
+    alapszint, elteres, kuszob, jelzes) tul z, tartos, unnep, alap_datumok.
+    A kuszob itt naponkenti, relativ ertekben (a z-kuszob atszamolva).
+    """
+    darab = set(s.columns) if darab is None else set(darab)
+    min_tanulo = MIN_TANULO if min_tanulo is None else min_tanulo
+    kozepre = KOZEPRE if kozepre is None else kozepre
+    szorzo = KUSZOB_SZORZO_V2 if szorzo is None else szorzo
+    napok = [date.fromisoformat(d) for d in s.index]
+    van = set(napok)
+    sorok, zaj = [], {}
+    for nev in s.columns:
+        multbeli, sp, sn = [], 0.0, 0.0
+        for d in napok:
+            dstr = d.isoformat()
+            x = float(s.at[dstr, nev])
+            un = _unnep(d) if unnep else None
+            alap = []
+            for w in range(1, ALAP_HETEK_MAX + 1):
+                b = d - timedelta(weeks=w)
+                if b in van and not (unnep and _unnep(b)):
+                    alap.append(b)
+                if len(alap) == ALAP_HETEK:
+                    break
+            sor = {"datum": dstr, "sorozat": nev, "ertek": x, "alapnapok": len(alap),
+                   "alapszint": np.nan, "elteres": np.nan, "kuszob": np.nan, "z": np.nan,
+                   "jelzes": "nincs alapszint", "tartos": "", "unnep": un or "",
+                   "alap_datumok": ";".join(b.isoformat() for b in alap)}
+            vals = [float(s.at[b.isoformat(), nev]) for b in alap]
+            if len(vals) >= MIN_ALAPNAP and np.median(vals) > 0:
+                mu = float(np.median(vals))
+                sor["alapszint"] = mu
+                sor["elteres"] = x / mu - 1
+                skala = np.sqrt(mu) if nev in darab else mu
+                r = (x - mu) / skala
+                if un:
+                    sor["jelzes"] = "ünnepnap"
+                elif len(multbeli) < min_tanulo:
+                    sor["jelzes"] = "tanulási időszak"
+                else:
+                    e = np.asarray(multbeli)
+                    c = float(np.median(e)) if kozepre else 0.0
+                    sd = MAD_SKALA * float(np.median(np.abs(e - c)))
+                    if sd > 0:
+                        z = (r - c) / sd
+                        sor["z"] = z
+                        sor["kuszob"] = szorzo * sd * skala / mu
+                        sor["jelzes"] = ("szokatlanul magas" if z > szorzo else
+                                         "szokatlanul alacsony" if z < -szorzo else "normál")
+                        if cusum:
+                            sp, sn = max(0.0, sp + z - CUSUM_K), max(0.0, sn - z - CUSUM_K)
+                            if sp > CUSUM_H:
+                                sor["tartos"], sp, sn = "tartós emelkedés", 0.0, 0.0
+                            elif sn > CUSUM_H:
+                                sor["tartos"], sp, sn = "tartós csökkenés", 0.0, 0.0
+                        zaj[nev] = {"napok": len(e) + 1, "robusztus_szoras": sd,
+                                    "kozep": c, "skala": "darab" if nev in darab else "relativ"}
+                if not un:
+                    multbeli.append(r)
+            sorok.append(sor)
+    j = pd.DataFrame(sorok)
+    for c in ("alapszint", "elteres", "kuszob", "z"):
+        j[c] = pd.to_numeric(j[c], errors="coerce").round(4)
+    utolso = (j.dropna(subset=["kuszob"]).groupby("sorozat")["kuszob"].last().to_dict()
+              if j["kuszob"].notna().any() else {})
+    return j, utolso, zaj
+
+
+def fo_ok(j: pd.DataFrame, tabla: pd.DataFrame, reszletes: pd.DataFrame = None):
+    """Jelzett soronkent: melyik osszetevo (kapu, hajotipus, irany) adja az
+    elteres legnagyobb reszet, az alapszint napjain mert mediánhoz kepest.
+    Ha a reszletes atkelesi tabla elerheto, jelzi azt is, ha aznap egy hajo
+    harmasnal tobbszor kelt at ugyanazon a kapun (ellenorizendo)."""
+    k = tabla[tabla["csoport"].isin(KERESKEDELMI)]
+    p = k.pivot_table(index="datum", columns=["kapu", "csoport", "irany"],
+                      values="atkeles", aggfunc="sum", fill_value=0)
+    ok, megj = [], []
+    for r in j.itertuples():
+        if not (str(r.jelzes).startswith("szokatlanul") or r.tartos) or r.datum not in p.index:
+            ok.append("")
+            megj.append("")
+            continue
+        oszl = [c for c in p.columns if r.sorozat == OSSZES or c[0] == r.sorozat]
+        alap = [d for d in str(r.alap_datumok).split(";") if d in p.index]
+        if not alap:
+            ok.append("")
+            megj.append("")
+            continue
+        delta = p.loc[r.datum, oszl] - p.loc[alap, oszl].median()
+        teljes = r.ertek - r.alapszint
+        irany = 1 if (r.jelzes == "szokatlanul magas" or r.tartos == "tartós emelkedés"
+                      or (not str(r.jelzes).startswith("szokatlanul") and teljes > 0)) else -1
+        c = (delta * irany).idxmax()
+        reszarany = delta[c] / teljes if teljes else float("nan")
+        hol = "" if r.sorozat != OSSZES else f"{c[0]}, "
+        ok.append(f"{hol}{c[1].lower()} {c[2]} felé: {delta[c]:+.0f}"
+                  + (f" (az eltérés {reszarany:.0%}-a)" if reszarany == reszarany
+                     and 0 < reszarany <= 5 else ""))
+        m = ""
+        if reszletes is not None and not reszletes.empty:
+            x = reszletes[(reszletes["datum"] == r.datum)
+                          & reszletes["csoport"].isin(KERESKEDELMI)
+                          & ((reszletes["kapu"] == r.sorozat) | (r.sorozat == OSSZES))]
+            if not x.empty:
+                n = x.groupby(["MMSI", "kapu"]).size()
+                if n.max() >= 3:
+                    m = f"ellenőrizendő: egy hajó {int(n.max())} átkelése aznap"
+        megj.append(m)
+    j = j.copy()
+    j["fo_ok"], j["megjegyzes"] = ok, megj
+    return j
+
+
 def atomi_csv(df: pd.DataFrame, ut: Path):
     tmp = ut.with_suffix(".tmp")
     df.to_csv(tmp, index=False, encoding="utf-8")
@@ -183,29 +373,42 @@ def main():
         return 1
 
     s = sorozatok(tabla)
-    j, kuszob, zaj = jelzesek(s)
-    atomi_csv(j, args.ki / "jelzesek.csv")
+    # A hivatalos jelzes a v2. A v1 (a dolgozat szabalya, jelzesek()) bemenete es
+    # kimenete a v2 bevezetese elotti allapotban (2026-11-30) a *_v1 fajlokban
+    # rogzitve marad; a backtest.py azokat hasznalja.
+    j, kuszob, zaj = jelzesek_v2(s)
+    resz_ut = args.ki / megrakottsag.RESZLETES.name
+    reszletes = pd.read_csv(resz_ut, dtype={"datum": str}) if resz_ut.exists() else None
+    j = fo_ok(j, tabla, reszletes)
+    atomi_csv(j.drop(columns=["alap_datumok"]), args.ki / "jelzesek.csv")
 
-    # Megrakottsag: ugyanaz a jelzesi logika, 7 napos gordulo ablakon
+    # Megrakottsag: 7 napos gordulo ablakon; a gordulo ertek mar simitott, ezert
+    # itt nincs CUSUM, es az unnepnap sem kulon eset (a 7 napbol egy nap)
     mk, mz, mparam = {}, {}, {}
-    if (args.ki / megrakottsag.RESZLETES.name).exists():
+    if resz_ut.exists():
         _, mkusz, mt = megrakottsag.szamol(args.ki)
         ms = megrakottsag.gordulo_sorozatok(mt, list(s.index))
         if not ms.empty:          # 7 napnal rovidebb idosoron meg nincs gordulo ertek
-            mj, mk, mz = jelzesek(ms)
-            atomi_csv(mj, args.ki / "jelzesek_megrakottsag.csv")
+            darab = [c for c in ms.columns if "volumen" not in c.lower()]
+            mj, mk, mz = jelzesek_v2(ms, darab=darab, cusum=False, unnep=False)
+            mj["fo_ok"], mj["megjegyzes"] = "", ""
+            atomi_csv(mj.drop(columns=["alap_datumok"]), args.ki / "jelzesek_megrakottsag.csv")
         mparam = {k: round(v, 4) for k, v in mkusz.items()}
 
     allapot = {
         "utolso_nap": s.index.max(),
         "napok_szama": len(s),
         "elso_nap": s.index.min(),
+        # az ebben a futasban feldolgozott uj napok: az ertesites ezeket nezi vegig
+        "uj_napok": sorted(uj),
         "frissitve_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "kuszob": {k: round(v, 4) for k, v in kuszob.items()},
         "zajszint": {k: {kk: round(vv, 4) if isinstance(vv, float) else vv
                          for kk, vv in v.items()} for k, v in zaj.items()},
         "alap_hetek": ALAP_HETEK, "min_alapnap": MIN_ALAPNAP,
         "kuszob_szorzo": KUSZOB_SZORZO,
+        "szabaly_verzio": SZABALY_VERZIO, "kuszob_szorzo_v2": KUSZOB_SZORZO_V2, "alap_hetek_max": ALAP_HETEK_MAX,
+        "min_tanulo": MIN_TANULO, "cusum_k": CUSUM_K, "cusum_h": CUSUM_H,
         "kuszob_megrakottsag": {k: round(v, 4) for k, v in mk.items()},
         "zajszint_megrakottsag": {k: {kk: round(vv, 4) if isinstance(vv, float) else vv
                                       for kk, vv in v.items()} for k, v in mz.items()},
@@ -218,16 +421,14 @@ def main():
     print(f"\nIdosor: {allapot['elso_nap']} - {allapot['utolso_nap']} ({len(s)} nap), "
           f"{len(tabla):,} sor a tablaban")
     for nev in s.columns:
-        z = zaj.get(nev)
-        if z:
-            print(f"  {nev:<14} kuszob ±{kuszob[nev]:.1%}  (robusztus szoras "
-                  f"{z['robusztus_szoras']:.1%}, median |elteres| {z['median_abs_elteres']:.1%}, "
-                  f"{z['napok']} nap alapszinttel)")
-    jel = j[j["jelzes"].str.startswith("szokatlanul")]
-    print(f"\nJelzett nap-sorozat parok: {len(jel)}")
+        if nev in kuszob:
+            print(f"  {nev:<14} kuszob az utolso napon ±{kuszob[nev]:.1%}  "
+                  f"({zaj[nev]['napok']} tanulonap)")
+    jel = j[j["jelzes"].str.startswith("szokatlanul") | (j["tartos"] != "")]
+    print(f"\nJelzett nap-sorozat parok (v2): {len(jel)}")
     for r in jel.itertuples():
-        print(f"  {r.datum} {r.sorozat:<14} {r.ertek:>4} vs {r.alapszint:>6.1f}  "
-              f"({r.elteres:+.1%})  {r.jelzes}")
+        print(f"  {r.datum} {r.sorozat:<14} {r.ertek:>4.0f} vs {r.alapszint:>6.1f}  "
+              f"({r.elteres:+.1%})  {r.jelzes} {r.tartos}  {r.fo_ok}")
     print(f"\n-> {tabla_ut}\n-> {args.ki / 'jelzesek.csv'}\n-> {args.ki / 'allapot.json'}")
     return 0
 

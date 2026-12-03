@@ -13,9 +13,9 @@ A napi forgalmi monitor gépi felülete. A fájlok a napi futással együtt fris
 
 | fájl | leírás | méret | sorok |
 |---|---|---|---|
-| `legutobbi.json` | Az utolsó feldolgozott nap: sorozatonként érték, alapszint, eltérés, küszöb, jelzés; aktív jelzések; az utolsó futás állapota. | 7,4 KB | – |
-| `jelzesek.csv` | A monitor összes jelzés-sora (forgalom és megrakottság). | 81,7 KB | 1080 |
-| `idosor_forgalom.csv` | Napi kapuvonal-átkelések kapu, irány és hajócsoport szerint. | 177,8 KB | 4077 |
+| `legutobbi.json` | Az utolsó feldolgozott nap: sorozatonként érték, alapszint, eltérés, küszöb, jelzés; aktív jelzések; az utolsó futás állapota. | 9,1 KB | – |
+| `jelzesek.csv` | A monitor összes jelzés-sora (forgalom és megrakottság). | 96,1 KB | 1080 |
+| `idosor_forgalom.csv` | Napi kapuvonal-átkelések kapu, irány és hajócsoport szerint. | 176,8 KB | 4054 |
 | `idosor_megrakottsag.csv` | Napi megrakottsági tábla (tanker, teherhajó). | 86,7 KB | 1463 |
 | `kiserleti_kapuk_napi.csv` | A kísérleti kapuk napi kereskedelmi (teher + tanker) átkelései – kísérleti, nem a monitor része. | 68,1 KB | 1959 |
 | `backtest.json` | A jelzési szabály backtestjének összefoglalója (pillanatkép). | 191,6 KB | – |
@@ -32,8 +32,13 @@ A napi forgalmi monitor gépi felülete. A fájlok a napi futással együtt fris
 | `alapnapok` | az alapszinthez talált korábbi azonos hétnapok száma (0–4) |
 | `alapszint` | az előző 4 hét azonos napjainak mediánja (üres: kevesebb mint 3 nap) |
 | `elteres` | ertek / alapszint − 1 |
-| `kuszob` | a sorozat jelzési küszöbe (relatív) |
-| `jelzes` | normál | szokatlanul magas | szokatlanul alacsony | nincs alapszint |
+| `kuszob` | az aznapi jelzési küszöb (relatív; v2-ben naponként változik) |
+| `z` | standardizált eltérés (v2) |
+| `jelzes` | normál | szokatlanul magas | szokatlanul alacsony | nincs alapszint | tanulási időszak | ünnepnap |
+| `tartos` | tartós emelkedés / tartós csökkenés (CUSUM, v2) |
+| `unnep` | az ünnepnap neve (v2) |
+| `fo_ok` | az eltérés legnagyobb összetevője: kapu, hajótípus, irány (v2) |
+| `megjegyzes` | ellenőrizendő eset, pl. egy hajó többszöri átkelése |
 
 ## `idosor_forgalom.csv`
 

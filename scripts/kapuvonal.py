@@ -83,6 +83,14 @@ MAX_RES_MP = 600
 # semmit. Szelessegi kornel ez pontosan a regi lat +/- 0,04 sav.
 SAV_FOK = 0.04
 
+# Ide-oda szures (v2): ha egy hajo a vonal atlepese utan ennyi masodpercen
+# belul ellentetes iranyban visszalep, a ket atlepes kioltja egymast (a hajo
+# a vonal menten halad vagy ott ingadozik, nem kelt at). A 2026-07-17-i esetben
+# egy hajo 29-szer valtott oldalt percek alatt. 30 perc: a valodi visszafordulas
+# (horgonyzas, kikotoi var) orakat vesz igenybe, a lassu hajo is joval ennel
+# hamarabb eltavolodik a vonaltol. 0 = kikapcsolva (a dolgozat 89d4af3 allapota).
+MIN_OLDALVALTAS_MP = 1800
+
 CHUNK = 500_000
 TS = "# Timestamp"
 OSZLOPOK = {TS, "MMSI", "Latitude", "Longitude", "Ship type", "Draught"}
@@ -225,10 +233,36 @@ def folyoso(*v):
     return {h3.str_to_int(c) for c in cellak}
 
 
-def atkelesek(df, k):
+def oda_vissza_szur(a, min_mp=None):
+    """Az ide-oda atlepesek kiszurese egy kapu atkelesein (MMSI, ts, irany).
+
+    Hajonkent idorendben haladva: ha egy atlepest min_mp masodpercen belul
+    ellentetes iranyu kovet, mindketto torlodik (veremmel, igy egy hosszu
+    ingadozasi sorozatbol paros szamnal semmi, paratlannal egy - a vegso
+    oldalvaltas - marad). Visszaad: (szurt DataFrame, torolt atlepesek szama).
+    """
+    min_mp = MIN_OLDALVALTAS_MP if min_mp is None else min_mp
+    if min_mp <= 0 or len(a) < 2:
+        return a, 0
+    t = a["ts"].to_numpy().astype("datetime64[s]").astype(np.int64)
+    m, ir = a["MMSI"].to_numpy(), a["irany"].to_numpy()
+    verem = []
+    for i in range(len(a)):
+        if verem:
+            j = verem[-1]
+            if m[j] == m[i] and ir[j] != ir[i] and t[i] - t[j] <= min_mp:
+                verem.pop()
+                continue
+        verem.append(i)
+    return a.iloc[verem].reset_index(drop=True), len(a) - len(verem)
+
+
+def atkelesek(df, k, min_oldalvaltas_mp=None):
     """df: egy kapu folyosojaba eso poziciok (MMSI, ts, Latitude, Longitude).
     k: Kapu, vagy (visszafele kompatibilisen) egy szelesseg - ekkor a teljes
-    szelessegi kor, eszak/del iranynevekkel."""
+    szelessegi kor, eszak/del iranynevekkel.
+    min_oldalvaltas_mp: az ide-oda szures ablaka (None = MIN_OLDALVALTAS_MP,
+    0 = nincs szures, a v1 viselkedes)."""
     if not isinstance(k, Kapu):
         k = Kapu("", (float(k), -180.0), (float(k), 180.0))
     df = df.sort_values(["MMSI", "ts"], kind="stable")
@@ -241,11 +275,13 @@ def atkelesek(df, k):
     jobbra = bal[:-1] & ~bal[1:]
     jo = ugyanaz & (dt <= MAX_RES_MP) & (balra | jobbra) & bent[:-1] & bent[1:]
     idx = np.flatnonzero(jo) + 1
-    return pd.DataFrame({
+    a = pd.DataFrame({
         "MMSI": m[idx],
         "ts": df["ts"].to_numpy()[idx],
         "irany": np.where(balra[idx - 1], k.iranyok[0], k.iranyok[1]),
     })
+    a, _ = oda_vissza_szur(a, min_oldalvaltas_mp)
+    return a
 
 
 def _kapuk(kapuk):

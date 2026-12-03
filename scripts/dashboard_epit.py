@@ -124,6 +124,8 @@ def hivatalos_jelzesek(monitor: Path) -> pd.DataFrame:
         if f.exists():
             j = csv_olvas(f)
             j.insert(1, "tipus", tipus)
+            for c in ("tartos", "fo_ok", "megjegyzes", "unnep"):   # v1 tablaban nincsenek
+                j[c] = j[c].fillna("").astype(str) if c in j else ""
             reszek.append(j)
     if not reszek:
         raise SystemExit(f"Nincs jelzes-tabla a {monitor} mappaban - elobb a monitor.py kell.")
@@ -146,9 +148,12 @@ def legutobbi(monitor: Path) -> dict:
             "sorozat": nev, "tipus": r["tipus"], "datum": r["datum"],
             "ertek": _ertek(r["ertek"]), "alapszint": _ertek(r["alapszint"]),
             "elteres": _ertek(r["elteres"]), "kuszob": _ertek(kuszob.get(nev, r["kuszob"])),
-            "alapnapok": _ertek(r["alapnapok"]), "jelzes": r["jelzes"]})
+            "alapnapok": _ertek(r["alapnapok"]), "jelzes": r["jelzes"],
+            "tartos": r.get("tartos", ""), "fo_ok": r.get("fo_ok", ""),
+            "megjegyzes": r.get("megjegyzes", ""), "unnep": r.get("unnep", "")})
     napok = sorted(j["datum"].unique())[-UTOLSO_NAPOK:]
-    jel = j[j["datum"].isin(napok) & j["jelzes"].str.startswith("szokatlanul")]
+    jel = j[j["datum"].isin(napok) & (j["jelzes"].str.startswith("szokatlanul")
+                                      | (j["tartos"] != ""))]
     return {
         "sema_verzio": SEMA_VERZIO,
         "utolso_nap": nap,
@@ -158,12 +163,17 @@ def legutobbi(monitor: Path) -> dict:
         "utolso_futas": a.get("utolso_futas", {}),
         "szabaly": {"alap_hetek": a.get("alap_hetek"), "min_alapnap": a.get("min_alapnap"),
                     "kuszob_szorzo": a.get("kuszob_szorzo"), "gordulo_nap": a.get("gordulo_nap"),
-                    "megrakott_kuszob_relativ_merules": a.get("megrakott_kuszob_relativ_merules")},
+                    "megrakott_kuszob_relativ_merules": a.get("megrakott_kuszob_relativ_merules"),
+                    "szabaly_verzio": a.get("szabaly_verzio", 1), "min_tanulo": a.get("min_tanulo"),
+                    "kuszob_szorzo_v2": a.get("kuszob_szorzo_v2"),
+                    "cusum_k": a.get("cusum_k"), "cusum_h": a.get("cusum_h")},
         "sorozatok": sorozatok,
         "aktiv_jelzesek": [s for s in sorozatok
-                           if s["datum"] == nap and str(s["jelzes"]).startswith("szokatlanul")],
+                           if s["datum"] == nap and (str(s["jelzes"]).startswith("szokatlanul")
+                                                     or s["tartos"])],
         "jelzesek_utolso_napok": sorok(jel[["datum", "tipus", "sorozat", "ertek", "alapszint",
-                                            "elteres", "kuszob", "jelzes"]]),
+                                            "elteres", "kuszob", "jelzes", "tartos", "fo_ok",
+                                            "megjegyzes"]]),
     }
 
 
@@ -192,12 +202,16 @@ def monitor_blokk(monitor: Path) -> dict:
     for nev in dict.fromkeys(j["sorozat"]):
         s = j[j["sorozat"] == nev]
         hiv.append({"nev": nev, "tipus": s["tipus"].iloc[0],
-                    "kuszob": _ertek(s["kuszob"].dropna().iloc[0]) if s["kuszob"].notna().any() else None,
+                    "kuszob": _ertek(s["kuszob"].dropna().iloc[-1]) if s["kuszob"].notna().any() else None,
                     "datum": s["datum"].tolist(),
                     "ertek": [_ertek(v) for v in s["ertek"]],
                     "alapszint": [_ertek(v) for v in s["alapszint"]],
                     "elteres": [_ertek(v) for v in s["elteres"]],
-                    "jelzes": s["jelzes"].tolist()})
+                    "jelzes": s["jelzes"].tolist(),
+                    # v2: naponkenti kuszob, tartos valtozas, fo ok, unnepnap
+                    "kuszob_napi": [_ertek(v) for v in s["kuszob"]],
+                    "tartos": s["tartos"].tolist(), "fo_ok": s["fo_ok"].tolist(),
+                    "megjegyzes": s["megjegyzes"].tolist(), "unnep": s["unnep"].tolist()})
     blokk = {
         "allapot": a,
         "napok": napok,
@@ -305,8 +319,13 @@ FEED_LEIRAS = {
                       "sorozatoknál gördülő összeg)", "alapnapok": "az alapszinthez talált "
                       "korábbi azonos hétnapok száma (0–4)", "alapszint": "az előző 4 hét azonos "
                       "napjainak mediánja (üres: kevesebb mint 3 nap)", "elteres": "ertek / "
-                      "alapszint − 1", "kuszob": "a sorozat jelzési küszöbe (relatív)",
-                      "jelzes": "normál | szokatlanul magas | szokatlanul alacsony | nincs alapszint"}),
+                      "alapszint − 1", "kuszob": "az aznapi jelzési küszöb (relatív; v2-ben naponként változik)",
+                      "jelzes": "normál | szokatlanul magas | szokatlanul alacsony | nincs alapszint | "
+                      "tanulási időszak | ünnepnap", "z": "standardizált eltérés (v2)",
+                      "tartos": "tartós emelkedés / tartós csökkenés (CUSUM, v2)",
+                      "unnep": "az ünnepnap neve (v2)", "fo_ok": "az eltérés legnagyobb "
+                      "összetevője: kapu, hajótípus, irány (v2)",
+                      "megjegyzes": "ellenőrizendő eset, pl. egy hajó többszöri átkelése"}),
     "idosor_forgalom.csv": ("Napi kapuvonal-átkelések kapu, irány és hajócsoport szerint.",
                             {"datum": "nap", "kapu": "Nagy-Balti-öv | Øresund", "irany":
                              "átkelési irány", "csoport": "hajócsoport (AIS Ship type alapján)",

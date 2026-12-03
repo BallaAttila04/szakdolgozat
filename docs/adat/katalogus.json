@@ -4,14 +4,14 @@
   {
    "fajl": "legutobbi.json",
    "leiras": "Az utolsó feldolgozott nap: sorozatonként érték, alapszint, eltérés, küszöb, jelzés; aktív jelzések; az utolsó futás állapota.",
-   "bajt": 7572,
-   "sha256": "0858e15a60ba8c1c761a579b748e3395b1fb66556e52d4f5dd2518a4a2041256"
+   "bajt": 9367,
+   "sha256": "d76566e69724364d911e64d9b2df21de656d5062eb1e1af21226122bb3b01ecd"
   },
   {
    "fajl": "jelzesek.csv",
    "leiras": "A monitor összes jelzés-sora (forgalom és megrakottság).",
-   "bajt": 83624,
-   "sha256": "b9d0c0a1b65eebff93a91b3fd9d8992606f45712214fa4ed59d7879adcc68b88",
+   "bajt": 98365,
+   "sha256": "7de467b21d64ade1de05558f4e5853ced40ac1b85b520cf96812fab8f03c4ecb",
    "sorok": 1080,
    "oszlopok": [
     {
@@ -44,20 +44,40 @@
     },
     {
      "nev": "kuszob",
-     "leiras": "a sorozat jelzési küszöbe (relatív)"
+     "leiras": "az aznapi jelzési küszöb (relatív; v2-ben naponként változik)"
+    },
+    {
+     "nev": "z",
+     "leiras": "standardizált eltérés (v2)"
     },
     {
      "nev": "jelzes",
-     "leiras": "normál | szokatlanul magas | szokatlanul alacsony | nincs alapszint"
+     "leiras": "normál | szokatlanul magas | szokatlanul alacsony | nincs alapszint | tanulási időszak | ünnepnap"
+    },
+    {
+     "nev": "tartos",
+     "leiras": "tartós emelkedés / tartós csökkenés (CUSUM, v2)"
+    },
+    {
+     "nev": "unnep",
+     "leiras": "az ünnepnap neve (v2)"
+    },
+    {
+     "nev": "fo_ok",
+     "leiras": "az eltérés legnagyobb összetevője: kapu, hajótípus, irány (v2)"
+    },
+    {
+     "nev": "megjegyzes",
+     "leiras": "ellenőrizendő eset, pl. egy hajó többszöri átkelése"
     }
    ]
   },
   {
    "fajl": "idosor_forgalom.csv",
    "leiras": "Napi kapuvonal-átkelések kapu, irány és hajócsoport szerint.",
-   "bajt": 182084,
-   "sha256": "6d4ae729e502029cd243a224f7d95b620baf4668f48017bcbe8a93c963f13a34",
-   "sorok": 4077,
+   "bajt": 181008,
+   "sha256": "e3a5c46de0cb21a1c10431926394b418e06f18e06e797cf4e46421e9510e8d24",
+   "sorok": 4054,
    "oszlopok": [
     {
      "nev": "datum",
@@ -84,8 +104,8 @@
   {
    "fajl": "idosor_megrakottsag.csv",
    "leiras": "Napi megrakottsági tábla (tanker, teherhajó).",
-   "bajt": 88776,
-   "sha256": "f3c78b680ea70298da2eb4254660c4222237bb9d4ae438843f9cbde34a7e268f",
+   "bajt": 88777,
+   "sha256": "14dca80a61447d244825f67db045719dccbc825cd3c88a847fdc9fcbb093e227",
    "sorok": 1463,
    "oszlopok": [
     {

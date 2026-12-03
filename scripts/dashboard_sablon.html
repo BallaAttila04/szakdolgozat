@@ -397,11 +397,25 @@ function jelzesKod(s) {
 // A jelzesi sav: alapszint x (1 +/- kuszob). Darabszamnal az also szel nem
 // mehet nulla ala.
 function savSzamol(alapszint, kuszob, nemNegativ = true) {
-  return alapszint.map(a => {
-    if (a === null || !szamE(kuszob)) return null;
-    const also = a * (1 - kuszob);
-    return [nemNegativ ? Math.max(0, also) : also, a * (1 + kuszob)];
+  return alapszint.map((a, i) => {
+    const kk = Array.isArray(kuszob) ? kuszob[i] : kuszob;
+    if (a === null || !szamE(kk)) return null;
+    const kuszob_ = kk;
+    const also = a * (1 - kuszob_);
+    return [nemNegativ ? Math.max(0, also) : also, a * (1 + kuszob_)];
   });
+}
+// v2: a hivatalos sorozat a monitor sajat (naponkenti kuszobu) jelzeseit mutatja,
+// nem a bongeszoben ujraszamolt v1 szabalyt.
+function hivatalosSor(nev) {
+  const h = ADAT.hivatalos.find(x => x.nev === nev);
+  if (!h || !h.kuszob_napi) return null;
+  return { napok: h.datum, ertek: h.ertek, alapszint: h.alapszint, elteres: h.elteres,
+    kuszob: h.kuszob_napi, jelzes: h.jelzes.map(jelzesKod), jelzesSzoveg: h.jelzes,
+    tartos: h.tartos, fo_ok: h.fo_ok };
+}
+function kuszobSzoveg(k) {
+  return Array.isArray(k) ? "naponként változó" : `±${szazalek(k)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -795,7 +809,11 @@ function tabla(fejlec, sorok, o = {}) {
     + s.map((c, i) => `<td${sz.has(i) ? ' class="szoveg"' : ""}>${c && c.html !== undefined ? c.html : esc(c)}</td>`).join("") + "</tr>").join("");
   return `<table class="adat-tabla"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
 }
-function jelzesCimke(j) {
+function jelzesCimke(j, tartos) {
+  const t = tartos ? `<span class="cimke-jel ${tartos.includes("emelked") ? "magas" : "alacsony"}"><span aria-hidden="true">${tartos.includes("emelked") ? "↗" : "↘"}</span> ${esc(tartos)}</span> ` : "";
+  if (j === "ünnepnap") return t + `<span class="cimke-jel"><span aria-hidden="true">✦</span> ünnepnap</span>`;
+  if (j === "tanulási időszak") return t + `<span class="cimke-jel"><span aria-hidden="true">·</span> tanulási időszak</span>`;
+  if (t) return t + jelzesCimke(j);
   const k = typeof j === "string" ? jelzesKod(j) : j;
   if (k === 1) return `<span class="cimke-jel magas"><span aria-hidden="true">▲</span> szokatlanul magas</span>`;
   if (k === -1) return `<span class="cimke-jel alacsony"><span aria-hidden="true">▼</span> szokatlanul alacsony</span>`;
@@ -824,7 +842,8 @@ function idosorTipp(d, s, fmt, egyseg) {
     + `<div class="tt-sor"><span class="tt-kulcs" style="border-color:var(--sor-1)"></span><b>${esc(fmt(s.ertek))}</b> <span class="tt-reszlet">${esc(egyseg)}</span></div>`
     + `<div class="tt-reszlet">alapszint: ${esc(s.alapszint === null ? "–" : fmt(s.alapszint))} · sáv: ${esc(sav)}</div>`
     + `<div class="tt-reszlet">eltérés: ${esc(szazalek(s.elteres, 1, true))}</div>`
-    + `<div style="margin-top:4px">${jelzesCimke(s.jelzes)}</div>`;
+    + `<div style="margin-top:4px">${jelzesCimke(s.jelzesSzoveg || s.jelzes, s.tartos)}</div>`
+    + (s.fo_ok ? `<div class="tt-reszlet">fő ok: ${esc(s.fo_ok)}</div>` : "");
 }
 
 // Egy jelzett idosor teljes megjelenitese (forgalom, megrakottsag, kapuk)
@@ -833,13 +852,16 @@ function idosorNezet(pre, sor, o) {
   const napok = idx.map(i => sor.napok[i]);
   const ert = idx.map(i => sor.ertek[i]);
   const alap = idx.map(i => sor.alapszint[i]);
-  const sav = savSzamol(alap, sor.kuszob, !o.negativ);
+  const sav = savSzamol(alap, Array.isArray(sor.kuszob) ? idx.map(i => sor.kuszob[i]) : sor.kuszob, !o.negativ);
   const jel = idx.map(i => sor.jelzes[i]);
   const res = idosorAbra(pre + "-abra", {
     napok, sorozatok: [{ nev: o.nev, ertekek: ert, szin: "var(--sor-1)" }],
     alap, sav, jelzes: jel, kiel: ADAT.kiel, fmt: o.fmt, tengelyFmt: o.tengelyFmt, nullatol: o.nullatol,
   });
-  const pont = k => ({ ertek: ert[k], alapszint: alap[k], elteres: idx.length ? sor.elteres[idx[k]] : null, kuszob: sor.kuszob, jelzes: jel[k] });
+  const kus = k => Array.isArray(sor.kuszob) ? sor.kuszob[idx[k]] : sor.kuszob;
+  const pont = k => ({ ertek: ert[k], alapszint: alap[k], elteres: idx.length ? sor.elteres[idx[k]] : null,
+    kuszob: kus(k), jelzes: jel[k], jelzesSzoveg: sor.jelzesSzoveg ? sor.jelzesSzoveg[idx[k]] : null,
+    tartos: sor.tartos ? sor.tartos[idx[k]] : "", fo_ok: sor.fo_ok ? sor.fo_ok[idx[k]] : "" });
   const jelzettDb = jel.filter(j => j === 1 || j === -1).length;
   abraRajzol(pre + "-abra", res,
     k => idosorTipp(napok[k], pont(k), o.fmt, o.egyseg),
@@ -848,7 +870,7 @@ function idosorNezet(pre, sor, o) {
   document.getElementById(pre + "-jm").innerHTML = jelmagyarazat([
     { nev: o.nev, szin: "var(--sor-1)" },
     { nev: "alapszint (4 hét azonos napja, medián)", szin: "var(--alap)", vekony: true },
-    { nev: `jelzési sáv (±${szazalek(sor.kuszob)})`, tipus: "sav" },
+    { nev: `jelzési sáv (${kuszobSzoveg(sor.kuszob)})`, tipus: "sav" },
     { nev: "jelzett nap", tipus: "jel" },
     { nev: "Kiel-csatorna tervezett lezárása", tipus: "kiel" },
   ]);
@@ -858,7 +880,7 @@ function idosorNezet(pre, sor, o) {
       const k = idx.length - 1 - r;
       return [sor.napok[i], o.fmt(sor.ertek[i]), alap[k] === null ? "–" : o.fmt(alap[k]),
         sav[k] ? o.fmt(sav[k][0]) : "–", sav[k] ? o.fmt(sav[k][1]) : "–",
-        szazalek(sor.elteres[i], 1, true), { html: jelzesCimke(sor.jelzes[i]) }];
+        szazalek(sor.elteres[i], 1, true), { html: jelzesCimke(sor.jelzesSzoveg ? sor.jelzesSzoveg[i] : sor.jelzes[i], sor.tartos ? sor.tartos[i] : "") }];
     }), { kiemelt: r => { const i = idx[idx.length - 1 - r]; return sor.jelzes[i] === 1 || sor.jelzes[i] === -1; } });
   return { napok, jelzettDb };
 }
@@ -937,12 +959,13 @@ function kpiCsempe(h, utolsoNap) {
   const r = h.alapszint[i];
   const reszlet = r === null
     ? "alapszint még nincs (kevés korábbi nap)"
-    : `alapszint ${szam(r, 1)} · eltérés ${szazalek(h.elteres[i], 1, true)} · küszöb ±${szazalek(h.kuszob)}`;
-  return `<div class="csempe${jel === 1 || jel === -1 ? " jelez" : ""}">`
+    : `alapszint ${szam(r, 1)} · eltérés ${szazalek(h.elteres[i], 1, true)} · küszöb ±${szazalek(h.kuszob_napi ? h.kuszob_napi[i] : h.kuszob)}`;
+  return `<div class="csempe${jel === 1 || jel === -1 || (h.tartos && h.tartos[i]) ? " jelez" : ""}">`
     + `<p class="csempe-cimke">${esc(h.nev)}</p>`
     + `<div class="csempe-ertek">${esc(szam(h.ertek[i]))}<span class="csempe-egyseg">${esc(egysegOf(h.nev, h.tipus))}</span></div>`
     + `<p class="csempe-reszlet">${esc(reszlet)}</p>`
-    + jelzesCimke(h.jelzes[i])
+    + jelzesCimke(h.jelzes[i], h.tartos ? h.tartos[i] : "")
+    + (h.fo_ok && h.fo_ok[i] ? `<p class="halk" style="margin:2px 0 0">fő ok: ${esc(h.fo_ok[i])}</p>` : "")
     + minisor(h.ertek.slice(elso, i + 1))
     + `<p class="halk" style="margin:2px 0 0">utolsó ${i - elso + 1} nap</p></div>`;
 }
@@ -956,10 +979,10 @@ function attekintes() {
     + `az előző négy hét azonos napjainak mediánjával.`;
   document.getElementById("kpi").innerHTML = ADAT.hivatalos.map(h => kpiCsempe(h, nap)).join("");
   const aktiv = ADAT.hivatalos.map(h => ({ h, i: h.datum.indexOf(nap) }))
-    .filter(({ h, i }) => i >= 0 && Math.abs(jelzesKod(h.jelzes[i]) || 0) === 1);
+    .filter(({ h, i }) => i >= 0 && (Math.abs(jelzesKod(h.jelzes[i]) || 0) === 1 || (h.tartos && h.tartos[i])));
   document.getElementById("aktiv-alcim").textContent = `${nap}: ${aktiv.length} aktív jelzés ${ADAT.hivatalos.length} sorozatból.`;
   document.getElementById("aktiv").innerHTML = aktiv.length
-    ? `<ul class="lista-jelzes">${aktiv.map(({ h, i }) => `<li>${jelzesCimke(h.jelzes[i])}<b>${esc(h.nev)}</b><span>${esc(szam(h.ertek[i]))} vs. alapszint ${esc(szam(h.alapszint[i], 1))} (${esc(szazalek(h.elteres[i], 1, true))}, küszöb ±${esc(szazalek(h.kuszob))})</span></li>`).join("")}</ul>`
+    ? `<ul class="lista-jelzes">${aktiv.map(({ h, i }) => `<li>${jelzesCimke(h.jelzes[i], h.tartos ? h.tartos[i] : "")}<b>${esc(h.nev)}</b><span>${esc(szam(h.ertek[i]))} vs. alapszint ${esc(szam(h.alapszint[i], 1))} (${esc(szazalek(h.elteres[i], 1, true))}, küszöb ±${esc(szazalek(h.kuszob_napi ? h.kuszob_napi[i] : h.kuszob))})${h.fo_ok && h.fo_ok[i] ? ` · fő ok: ${esc(h.fo_ok[i])}` : ""}${h.megjegyzes && h.megjegyzes[i] ? ` · ⚠ ${esc(h.megjegyzes[i])}` : ""}</span></li>`).join("")}</ul>`
     : `<p>Az utolsó napon egyik sorozat sem lépte túl a jelzési sávot.</p>`;
   const napok = ADAT.napok.slice(-ADAT.utolso_napok);
   const kezdo = napok[0];
@@ -967,11 +990,12 @@ function attekintes() {
   const sorok = [];
   ADAT.hivatalos.forEach(h => h.datum.forEach((d, i) => {
     const k = jelzesKod(h.jelzes[i]);
-    if (d >= kezdo && (k === 1 || k === -1)) sorok.push([d, h.nev, szam(h.ertek[i]), szam(h.alapszint[i], 1), szazalek(h.elteres[i], 1, true), { html: jelzesCimke(k) }]);
+    const t = h.tartos ? h.tartos[i] : "";
+    if (d >= kezdo && (k === 1 || k === -1 || t)) sorok.push([d, h.nev, szam(h.ertek[i]), szam(h.alapszint[i], 1), szazalek(h.elteres[i], 1, true), { html: jelzesCimke(h.jelzes[i], t) }, (h.fo_ok && h.fo_ok[i]) || ""]);
   }));
   sorok.sort((x, y) => (x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0));
   document.getElementById("jelzes30").innerHTML = sorok.length
-    ? tabla(["Nap", "Sorozat", "Érték", "Alapszint", "Eltérés", "Jelzés"], sorok, { szoveg: [1] })
+    ? tabla(["Nap", "Sorozat", "Érték", "Alapszint", "Eltérés", "Jelzés", "Fő ok"], sorok, { szoveg: [1, 6] })
     : `<p>Ebben az időszakban nem volt jelzés.</p>`;
 }
 
@@ -991,8 +1015,8 @@ function forgalomInit() {
   idoszakBekot("forgalom", FORG, ADAT.napok, forgalomRajzol);
 }
 function forgalomRajzol() {
-  const sor = forgalomSorozat(FORG);
   const hiv = hivatalosForgalom(FORG);
+  const sor = (hiv && hivatalosSor(hiv)) || forgalomSorozat(FORG);
   const csop = FORG.csoport === "kereskedelmi" ? "kereskedelmi átkelés" : FORG.csoport === MIND ? "minden átkelés" : FORG.csoport;
   const nev = `${FORG.kapu}${FORG.irany === MIND ? "" : ", " + FORG.irany + " felé"} – ${csop}`;
   const r = idosorNezet("forgalom", sor, {
@@ -1001,7 +1025,7 @@ function forgalomRajzol() {
   document.getElementById("forgalom-cim").textContent = nev;
   document.getElementById("forgalom-alcim").innerHTML =
     (hiv ? `<span class="cimke-jel ok">hivatalos monitor-sorozat</span> ` : `<span class="cimke-jel">tájékoztató sáv</span> `)
-    + `${esc(FORG.tol)} – ${esc(FORG.ig)} · ${esc(szam(r.napok.length))} nap · jelzett nap: ${esc(szam(r.jelzettDb))} · küszöb ±${esc(szazalek(sor.kuszob))}`
+    + `${esc(FORG.tol)} – ${esc(FORG.ig)} · ${esc(szam(r.napok.length))} nap · jelzett nap: ${esc(szam(r.jelzettDb))} · küszöb ${esc(kuszobSzoveg(sor.kuszob))}`
     + (hiv ? "" : ". A monitor csak a kereskedelmi sorozatokra ad jelzést; itt a sáv ugyanazzal a szabállyal, erre a sorozatra számolódik.");
 }
 
@@ -1030,8 +1054,8 @@ function megrakottsagInit() {
 function megrakottsagRajzol() {
   if (!ADAT.megrakottsag) return;
   const m = MEGR_MUTATOK[MEGR.mutato];
-  const sor = megrSorozat(MEGR);
   const hiv = hivatalosMegr(MEGR);
+  const sor = (hiv && hivatalosSor(hiv)) || megrSorozat(MEGR);
   const fmt = m.szazalek ? (v => szazalek(v, 1)) : (v => szam(v, m.tizedes));
   const nev = `${m.nev} – ${MEGR.csoport === MIND ? "tanker + teherhajó" : MEGR.csoport.toLowerCase()}, ${MEGR.kapu === OSSZES_KAPU ? "mindkét kapu" : MEGR.kapu}${MEGR.irany === MIND ? "" : ", " + MEGR.irany + " felé"}`;
   const r = idosorNezet("megr", sor, {
@@ -1041,7 +1065,7 @@ function megrakottsagRajzol() {
   document.getElementById("megr-cim").textContent = nev;
   document.getElementById("megr-alcim").innerHTML =
     (hiv ? `<span class="cimke-jel ok">hivatalos monitor-sorozat</span> ` : `<span class="cimke-jel">tájékoztató sáv</span> `)
-    + `${esc(m.egyseg)} · ${esc(szam(r.napok.length))} nap · jelzett nap: ${esc(szam(r.jelzettDb))} · küszöb ±${esc(szazalek(sor.kuszob))}`;
+    + `${esc(m.egyseg)} · ${esc(szam(r.napok.length))} nap · jelzett nap: ${esc(szam(r.jelzettDb))} · küszöb ${esc(kuszobSzoveg(sor.kuszob))}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1277,7 +1301,7 @@ function kapuRajzol() {
   const r = idosorNezet("kapu", sor, { nev, fmt: v => szam(v), egyseg: "átkelés", tol: KAPU.tol, ig: KAPU.ig, nullatol: true });
   document.getElementById("kapu-cim").textContent = nev;
   document.getElementById("kapu-alcim").innerHTML = (k && k.kiserleti ? `<span class="cimke-jel kiserleti">◇ kísérleti</span> ` : `<span class="cimke-jel ok">monitor-kapu</span> `)
-    + `${esc(szam(r.napok.length))} nap · jelzett nap: ${esc(szam(r.jelzettDb))} · küszöb ±${esc(szazalek(sor.kuszob))}`
+    + `${esc(szam(r.napok.length))} nap · jelzett nap: ${esc(szam(r.jelzettDb))} · küszöb ${esc(kuszobSzoveg(sor.kuszob))}`
     + (k && k.indoklas ? `<br><span class="halk">${esc(k.indoklas)}</span>` : "");
 }
 
@@ -1306,16 +1330,18 @@ nem figyeli, mert a csatornalezárásra érzéketlen.</p>
 viszonyítja. Megrakott az átkelés, ha ez az arány legalább ${esc(szazalek(rk.Tanker, 1))} (tanker), illetve
 ${esc(szazalek(rk["Teherhajó"], 1))} (teherhajó); a határt az eloszlásból számoljuk (Otsu-módszer). A volumenindex
 a hossz × szélesség × merülés összege. Mindhárom megrakottsági sorozat ${esc(szam(sz.gordulo_nap))} napos gördülő összeg.</p>
-<h3>A jelzési szabály</h3>
+<h3>A jelzési szabály (v2)</h3>
 <ul>
-<li><b>Alapszint:</b> az előző ${esc(szam(sz.alap_hetek))} hét azonos hétnapjának mediánja; legalább ${esc(szam(sz.min_alapnap))} ilyen nap kell, különben nincs jelzés.</li>
-<li><b>Eltérés:</b> érték / alapszint − 1.</li>
-<li><b>Küszöb:</b> ${esc(szam(sz.kuszob_szorzo, 1))} × 1,4826 × MAD, azaz a sorozat relatív eltéréseinek robusztus szórásának ${esc(szam(sz.kuszob_szorzo, 1))}-szerese, sorozatonként külön. Jelenleg: ${kusz}.</li>
-<li><b>Jelzés:</b> „szokatlanul magas”, ha az eltérés a küszöb fölött, „szokatlanul alacsony”, ha a −küszöb alatt van. Az utolsó napi jelzésekről a projekt GitHub-tárolójában automatikus értesítés (issue) nyílik.</li>
+<li><b>Alapszint:</b> az előző ${esc(szam(sz.alap_hetek))} hét azonos hétnapjának mediánja; legalább ${esc(szam(sz.min_alapnap))} ilyen nap kell. Ünnepnap nem lehet alapnap: helyette korábbi hétre néz vissza.</li>
+<li><b>Eltérés:</b> érték / alapszint − 1. A jelzés a darabszámhoz illő, standardizált eltérésen alapul: (érték − alapszint) / √alapszint, mert a napi hajószám véletlen ingadozása a szám négyzetgyökével nő. Kisebb várható forgalomnál a relatív küszöb így magától szélesebb.</li>
+<li><b>Küszöb:</b> ${esc(szam(a.kuszob_szorzo_v2 || 2.25, 2))} × 1,4826 × MAD, csak a <i>korábbi</i> napok standardizált eltéréseiből (az első ${esc(szam(a.min_tanulo || 21))} nap tanulási időszak). Egy nap minősítése ezért utólag nem változik. Az utolsó napi küszöb: ${kusz}.</li>
+<li><b>Jelzés:</b> „szokatlanul magas” / „szokatlanul alacsony”, ha a standardizált eltérés a küszöbön kívül esik. <b>Tartós változás:</b> kétoldalú CUSUM a standardizált eltérésen (k = ${esc(szam(a.cusum_k || 0.5, 1))}, h = ${esc(szam(a.cusum_h || 5, 1))}): egy enyhe, de napokig tartó eltolódást is jelez. Ünnepnapon nincs jelzés.</li>
+<li><b>Fő ok:</b> minden jelzéshez a kapu–hajótípus–irány összetevő, amely az eltérés legnagyobb részét adja.</li>
+<li><b>Ide-oda szűrés:</b> ha egy hajó 30 percen belül visszalép a vonal túloldalára, a két átlépés kioltja egymást.</li>
 </ul>
-<p>A Forgalom és a Megrakottság nézetben bármely kapu–irány–csoport kombinációra ugyanez a szabály
-számolódik a böngészőben; hivatalos jelzés azonban csak a hat monitor-sorozatra van. A dashboard a
-hivatalos sorozatokon napra pontosan ugyanazt adja, mint a monitor (ezt az építéskor automatikus teszt ellenőrzi).</p>
+<p>A hat hivatalos monitor-sorozat a monitor saját jelzéseit mutatja. A Forgalom és a Megrakottság nézet
+többi kapu–irány–csoport kombinációjára a böngésző tájékoztató sávot számol az egyszerűbb, v1 szabállyal
+(a teljes időszak relatív eltéréseiből).</p>
 <h3>Korlátok</h3>
 <ul>
 <li><b>Késés:</b> a napi AIS-fájl kb. 48 órával a nap vége után jelenik meg, a monitor ezért 2–3 napos adatot mutat. Valós idejű riasztásra nem alkalmas.</li>
