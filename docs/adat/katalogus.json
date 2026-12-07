@@ -4,15 +4,15 @@
   {
    "fajl": "legutobbi.json",
    "leiras": "Az utolsó feldolgozott nap: sorozatonként érték, alapszint, eltérés, küszöb, jelzés; aktív jelzések; az utolsó futás állapota.",
-   "bajt": 6435,
-   "sha256": "ca8d28c4eca98fe67a516db59da863427df920d2cbcdf858c9a930624d4bc30e"
+   "bajt": 5780,
+   "sha256": "cb2ea9b0102c432b2daa3b7b7704e21113a763d3880872312741b4cb69a76ec6"
   },
   {
    "fajl": "jelzesek.csv",
    "leiras": "A monitor összes jelzés-sora (forgalom és megrakottság).",
-   "bajt": 84771,
-   "sha256": "5ec58cd10973f93008e3a551d9d2aa022981355cc7758f1d831060abef3c2dfe",
-   "sorok": 1098,
+   "bajt": 85084,
+   "sha256": "d8954f3911e35b88878e7c6c36247f1dd6422450a211232315c43a8d2faae0cf",
+   "sorok": 1104,
    "oszlopok": [
     {
      "nev": "datum",
@@ -55,9 +55,9 @@
   {
    "fajl": "idosor_forgalom.csv",
    "leiras": "Napi kapuvonal-átkelések kapu, irány és hajócsoport szerint.",
-   "bajt": 184615,
-   "sha256": "8b7dfde2fe3fa38aef7376206c42ef54f61e894ea80c80ba71e67ba72a1fb791",
-   "sorok": 4134,
+   "bajt": 185552,
+   "sha256": "dbc45608a5ab9c19ed50077ac1589d12518516d91884328514774dee18d9d212",
+   "sorok": 4155,
    "oszlopok": [
     {
      "nev": "datum",
@@ -84,9 +84,9 @@
   {
    "fajl": "idosor_megrakottsag.csv",
    "leiras": "Napi megrakottsági tábla (tanker, teherhajó).",
-   "bajt": 90236,
-   "sha256": "9c2df90fd6f653a30ca3f98d94391f22bb44f4120f74961399c9002e6bbe3020",
-   "sorok": 1487,
+   "bajt": 90725,
+   "sha256": "285894dd0abedbc9035855c07285742d46c434c7485b1dc14ebd9dcec6866985",
+   "sorok": 1495,
    "oszlopok": [
     {
      "nev": "datum",
