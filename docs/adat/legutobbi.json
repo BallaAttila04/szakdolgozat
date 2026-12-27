@@ -1,11 +1,11 @@
 {
  "sema_verzio": 1,
- "utolso_nap": "2026-12-23",
+ "utolso_nap": "2026-12-24",
  "elso_nap": "2026-06-01",
- "napok_szama": 206,
- "frissitve_utc": "2026-12-26T10:31:34+00:00",
+ "napok_szama": 207,
+ "frissitve_utc": "2026-12-27T10:39:46+00:00",
  "utolso_futas": {
-  "ido_utc": "2026-12-26T10:29:57+00:00",
+  "ido_utc": "2026-12-27T10:38:37+00:00",
   "statusz": "ok",
   "uzenet": "1 uj nap"
  },
@@ -23,71 +23,83 @@
   {
    "sorozat": "Nagy-Balti-öv",
    "tipus": "forgalom",
-   "datum": "2026-12-23",
-   "ertek": 57,
-   "alapszint": 58,
-   "elteres": -0.0172,
-   "kuszob": 0.3491,
+   "datum": "2026-12-24",
+   "ertek": 44,
+   "alapszint": 52,
+   "elteres": -0.1538,
+   "kuszob": 0.3498,
    "alapnapok": 4,
    "jelzes": "normál"
   },
   {
    "sorozat": "Øresund",
    "tipus": "forgalom",
-   "datum": "2026-12-23",
-   "ertek": 43,
-   "alapszint": 54,
-   "elteres": -0.2037,
-   "kuszob": 0.2751,
+   "datum": "2026-12-24",
+   "ertek": 58,
+   "alapszint": 45,
+   "elteres": 0.2889,
+   "kuszob": 0.2774,
    "alapnapok": 4,
-   "jelzes": "normál"
+   "jelzes": "szokatlanul magas"
   },
   {
    "sorozat": "Mindkét kapu",
    "tipus": "forgalom",
-   "datum": "2026-12-23",
-   "ertek": 100,
-   "alapszint": 114,
-   "elteres": -0.1228,
-   "kuszob": 0.2128,
+   "datum": "2026-12-24",
+   "ertek": 102,
+   "alapszint": 96.5,
+   "elteres": 0.057,
+   "kuszob": 0.2123,
    "alapnapok": 4,
    "jelzes": "normál"
   },
   {
    "sorozat": "Megrakott tanker (7 nap)",
    "tipus": "megrakottsag",
-   "datum": "2026-12-23",
-   "ertek": 142,
-   "alapszint": 127.5,
-   "elteres": 0.1137,
-   "kuszob": 0.1656,
+   "datum": "2026-12-24",
+   "ertek": 138,
+   "alapszint": 129.5,
+   "elteres": 0.0656,
+   "kuszob": 0.1705,
    "alapnapok": 4,
    "jelzes": "normál"
   },
   {
    "sorozat": "Megrakott teherhajó (7 nap)",
    "tipus": "megrakottsag",
-   "datum": "2026-12-23",
-   "ertek": 332,
-   "alapszint": 349.5,
-   "elteres": -0.0501,
-   "kuszob": 0.1668,
+   "datum": "2026-12-24",
+   "ertek": 350,
+   "alapszint": 345.5,
+   "elteres": 0.013,
+   "kuszob": 0.1686,
    "alapnapok": 4,
    "jelzes": "normál"
   },
   {
    "sorozat": "Tanker-volumen (7 nap, 1000 m³)",
    "tipus": "megrakottsag",
-   "datum": "2026-12-23",
-   "ertek": 13799,
-   "alapszint": 13229.5,
-   "elteres": 0.043,
-   "kuszob": 0.2267,
+   "datum": "2026-12-24",
+   "ertek": 12938,
+   "alapszint": 13622.5,
+   "elteres": -0.0502,
+   "kuszob": 0.2208,
    "alapnapok": 4,
    "jelzes": "normál"
   }
  ],
- "aktiv_jelzesek": [],
+ "aktiv_jelzesek": [
+  {
+   "sorozat": "Øresund",
+   "tipus": "forgalom",
+   "datum": "2026-12-24",
+   "ertek": 58,
+   "alapszint": 45,
+   "elteres": 0.2889,
+   "kuszob": 0.2774,
+   "alapnapok": 4,
+   "jelzes": "szokatlanul magas"
+  }
+ ],
  "jelzesek_utolso_napok": [
   {
    "datum": "2026-11-30",
@@ -96,7 +108,7 @@
    "ertek": 59,
    "alapszint": 45,
    "elteres": 0.3111,
-   "kuszob": 0.2751,
+   "kuszob": 0.2774,
    "jelzes": "szokatlanul magas"
   },
   {
@@ -106,7 +118,7 @@
    "ertek": 63,
    "alapszint": 48.5,
    "elteres": 0.299,
-   "kuszob": 0.2751,
+   "kuszob": 0.2774,
    "jelzes": "szokatlanul magas"
   },
   {
@@ -116,7 +128,7 @@
    "ertek": 65,
    "alapszint": 47.5,
    "elteres": 0.3684,
-   "kuszob": 0.2751,
+   "kuszob": 0.2774,
    "jelzes": "szokatlanul magas"
   },
   {
@@ -126,8 +138,18 @@
    "ertek": 31,
    "alapszint": 54,
    "elteres": -0.4259,
-   "kuszob": 0.2751,
+   "kuszob": 0.2774,
    "jelzes": "szokatlanul alacsony"
+  },
+  {
+   "datum": "2026-12-24",
+   "tipus": "forgalom",
+   "sorozat": "Øresund",
+   "ertek": 58,
+   "alapszint": 45,
+   "elteres": 0.2889,
+   "kuszob": 0.2774,
+   "jelzes": "szokatlanul magas"
   },
   {
    "datum": "2026-11-26",
@@ -136,7 +158,7 @@
    "ertek": 84,
    "alapszint": 114,
    "elteres": -0.2632,
-   "kuszob": 0.2128,
+   "kuszob": 0.2123,
    "jelzes": "szokatlanul alacsony"
   },
   {
@@ -146,7 +168,7 @@
    "ertek": 120,
    "alapszint": 98.5,
    "elteres": 0.2183,
-   "kuszob": 0.2128,
+   "kuszob": 0.2123,
    "jelzes": "szokatlanul magas"
   },
   {
@@ -156,7 +178,7 @@
    "ertek": 131,
    "alapszint": 98.5,
    "elteres": 0.3299,
-   "kuszob": 0.2128,
+   "kuszob": 0.2123,
    "jelzes": "szokatlanul magas"
   },
   {
@@ -166,7 +188,7 @@
    "ertek": 131,
    "alapszint": 102.5,
    "elteres": 0.278,
-   "kuszob": 0.2128,
+   "kuszob": 0.2123,
    "jelzes": "szokatlanul magas"
   },
   {
@@ -176,7 +198,7 @@
    "ertek": 72,
    "alapszint": 106,
    "elteres": -0.3208,
-   "kuszob": 0.2128,
+   "kuszob": 0.2123,
    "jelzes": "szokatlanul alacsony"
   },
   {
@@ -186,9 +208,9 @@
    "ertek": 150,
    "alapszint": 121.5,
    "elteres": 0.2346,
-   "kuszob": 0.1656,
+   "kuszob": 0.1705,
    "jelzes": "szokatlanul magas"
   }
  ],
- "generalva_utc": "2026-12-26T10:31:35+00:00"
+ "generalva_utc": "2026-12-27T10:39:47+00:00"
 }
