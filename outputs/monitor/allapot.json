@@ -1,59 +1,59 @@
 {
- "utolso_nap": "2026-12-27",
- "napok_szama": 210,
+ "utolso_nap": "2026-12-28",
+ "napok_szama": 211,
  "elso_nap": "2026-06-01",
- "frissitve_utc": "2026-12-30T11:09:26+00:00",
+ "frissitve_utc": "2026-12-31T11:28:12+00:00",
  "kuszob": {
-  "Mindkét kapu": 0.212,
-  "Nagy-Balti-öv": 0.3473,
+  "Mindkét kapu": 0.2093,
+  "Nagy-Balti-öv": 0.3453,
   "Øresund": 0.2797
  },
  "zajszint": {
   "Mindkét kapu": {
-   "napok": 189,
-   "median_abs_elteres": 0.0732,
-   "robusztus_szoras": 0.106,
-   "p90_abs_elteres": 0.2192
+   "napok": 190,
+   "median_abs_elteres": 0.0734,
+   "robusztus_szoras": 0.1046,
+   "p90_abs_elteres": 0.2191
   },
   "Nagy-Balti-öv": {
-   "napok": 189,
-   "median_abs_elteres": 0.1171,
-   "robusztus_szoras": 0.1736,
-   "p90_abs_elteres": 0.2549
+   "napok": 190,
+   "median_abs_elteres": 0.1165,
+   "robusztus_szoras": 0.1727,
+   "p90_abs_elteres": 0.2537
   },
   "Øresund": {
-   "napok": 189,
+   "napok": 190,
    "median_abs_elteres": 0.0943,
    "robusztus_szoras": 0.1399,
-   "p90_abs_elteres": 0.2892
+   "p90_abs_elteres": 0.289
   }
  },
  "alap_hetek": 4,
  "min_alapnap": 3,
  "kuszob_szorzo": 2.0,
  "kuszob_megrakottsag": {
-  "Megrakott tanker (7 nap)": 0.173,
-  "Megrakott teherhajó (7 nap)": 0.1619,
-  "Tanker-volumen (7 nap, 1000 m³)": 0.2172
+  "Megrakott tanker (7 nap)": 0.1719,
+  "Megrakott teherhajó (7 nap)": 0.1657,
+  "Tanker-volumen (7 nap, 1000 m³)": 0.2185
  },
  "zajszint_megrakottsag": {
   "Megrakott tanker (7 nap)": {
-   "napok": 183,
-   "median_abs_elteres": 0.0558,
-   "robusztus_szoras": 0.0865,
-   "p90_abs_elteres": 0.1328
+   "napok": 184,
+   "median_abs_elteres": 0.0551,
+   "robusztus_szoras": 0.086,
+   "p90_abs_elteres": 0.1299
   },
   "Megrakott teherhajó (7 nap)": {
-   "napok": 183,
+   "napok": 184,
    "median_abs_elteres": 0.0535,
-   "robusztus_szoras": 0.081,
-   "p90_abs_elteres": 0.1188
+   "robusztus_szoras": 0.0828,
+   "p90_abs_elteres": 0.1185
   },
   "Tanker-volumen (7 nap, 1000 m³)": {
-   "napok": 183,
-   "median_abs_elteres": 0.0765,
-   "robusztus_szoras": 0.1086,
-   "p90_abs_elteres": 0.1801
+   "napok": 184,
+   "median_abs_elteres": 0.0766,
+   "robusztus_szoras": 0.1092,
+   "p90_abs_elteres": 0.1796
   }
  },
  "megrakott_kuszob_relativ_merules": {
@@ -62,7 +62,7 @@
  },
  "gordulo_nap": 7,
  "utolso_futas": {
-  "ido_utc": "2026-12-30T11:07:50+00:00",
+  "ido_utc": "2026-12-31T11:26:59+00:00",
   "statusz": "ok",
   "uzenet": "1 uj nap"
  }

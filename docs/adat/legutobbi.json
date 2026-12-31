@@ -1,11 +1,11 @@
 {
  "sema_verzio": 1,
- "utolso_nap": "2026-12-27",
+ "utolso_nap": "2026-12-28",
  "elso_nap": "2026-06-01",
- "napok_szama": 210,
- "frissitve_utc": "2026-12-30T11:09:26+00:00",
+ "napok_szama": 211,
+ "frissitve_utc": "2026-12-31T11:28:12+00:00",
  "utolso_futas": {
-  "ido_utc": "2026-12-30T11:07:50+00:00",
+  "ido_utc": "2026-12-31T11:26:59+00:00",
   "statusz": "ok",
   "uzenet": "1 uj nap"
  },
@@ -23,94 +23,71 @@
   {
    "sorozat": "Nagy-Balti-öv",
    "tipus": "forgalom",
-   "datum": "2026-12-27",
-   "ertek": 46,
-   "alapszint": 50,
-   "elteres": -0.08,
-   "kuszob": 0.3473,
+   "datum": "2026-12-28",
+   "ertek": 53,
+   "alapszint": 53.5,
+   "elteres": -0.0093,
+   "kuszob": 0.3453,
    "alapnapok": 4,
    "jelzes": "normál"
   },
   {
    "sorozat": "Øresund",
    "tipus": "forgalom",
-   "datum": "2026-12-27",
-   "ertek": 27,
-   "alapszint": 51,
-   "elteres": -0.4706,
+   "datum": "2026-12-28",
+   "ertek": 37,
+   "alapszint": 47,
+   "elteres": -0.2128,
    "kuszob": 0.2797,
    "alapnapok": 4,
-   "jelzes": "szokatlanul alacsony"
+   "jelzes": "normál"
   },
   {
    "sorozat": "Mindkét kapu",
    "tipus": "forgalom",
-   "datum": "2026-12-27",
-   "ertek": 73,
-   "alapszint": 100.5,
-   "elteres": -0.2736,
-   "kuszob": 0.212,
+   "datum": "2026-12-28",
+   "ertek": 90,
+   "alapszint": 103.5,
+   "elteres": -0.1304,
+   "kuszob": 0.2093,
    "alapnapok": 4,
-   "jelzes": "szokatlanul alacsony"
+   "jelzes": "normál"
   },
   {
    "sorozat": "Megrakott tanker (7 nap)",
    "tipus": "megrakottsag",
-   "datum": "2026-12-27",
-   "ertek": 137,
-   "alapszint": 127.5,
-   "elteres": 0.0745,
-   "kuszob": 0.173,
+   "datum": "2026-12-28",
+   "ertek": 133,
+   "alapszint": 130.5,
+   "elteres": 0.0192,
+   "kuszob": 0.1719,
    "alapnapok": 4,
    "jelzes": "normál"
   },
   {
    "sorozat": "Megrakott teherhajó (7 nap)",
    "tipus": "megrakottsag",
-   "datum": "2026-12-27",
-   "ertek": 328,
-   "alapszint": 349.5,
-   "elteres": -0.0615,
-   "kuszob": 0.1619,
+   "datum": "2026-12-28",
+   "ertek": 316,
+   "alapszint": 345,
+   "elteres": -0.0841,
+   "kuszob": 0.1657,
    "alapnapok": 4,
    "jelzes": "normál"
   },
   {
    "sorozat": "Tanker-volumen (7 nap, 1000 m³)",
    "tipus": "megrakottsag",
-   "datum": "2026-12-27",
-   "ertek": 12237,
-   "alapszint": 13390.5,
-   "elteres": -0.0861,
-   "kuszob": 0.2172,
+   "datum": "2026-12-28",
+   "ertek": 12066,
+   "alapszint": 13278.5,
+   "elteres": -0.0913,
+   "kuszob": 0.2185,
    "alapnapok": 4,
    "jelzes": "normál"
   }
  ],
- "aktiv_jelzesek": [
-  {
-   "sorozat": "Øresund",
-   "tipus": "forgalom",
-   "datum": "2026-12-27",
-   "ertek": 27,
-   "alapszint": 51,
-   "elteres": -0.4706,
-   "kuszob": 0.2797,
-   "alapnapok": 4,
-   "jelzes": "szokatlanul alacsony"
-  },
-  {
-   "sorozat": "Mindkét kapu",
-   "tipus": "forgalom",
-   "datum": "2026-12-27",
-   "ertek": 73,
-   "alapszint": 100.5,
-   "elteres": -0.2736,
-   "kuszob": 0.212,
-   "alapnapok": 4,
-   "jelzes": "szokatlanul alacsony"
-  }
- ],
+ "aktiv_jelzesek": [],
  "jelzesek_utolso_napok": [
   {
    "datum": "2026-11-30",
@@ -183,23 +160,13 @@
    "jelzes": "szokatlanul alacsony"
   },
   {
-   "datum": "2026-11-28",
-   "tipus": "forgalom",
-   "sorozat": "Mindkét kapu",
-   "ertek": 120,
-   "alapszint": 98.5,
-   "elteres": 0.2183,
-   "kuszob": 0.212,
-   "jelzes": "szokatlanul magas"
-  },
-  {
    "datum": "2026-12-05",
    "tipus": "forgalom",
    "sorozat": "Mindkét kapu",
    "ertek": 131,
    "alapszint": 98.5,
    "elteres": 0.3299,
-   "kuszob": 0.212,
+   "kuszob": 0.2093,
    "jelzes": "szokatlanul magas"
   },
   {
@@ -209,7 +176,7 @@
    "ertek": 131,
    "alapszint": 102.5,
    "elteres": 0.278,
-   "kuszob": 0.212,
+   "kuszob": 0.2093,
    "jelzes": "szokatlanul magas"
   },
   {
@@ -219,7 +186,7 @@
    "ertek": 72,
    "alapszint": 106,
    "elteres": -0.3208,
-   "kuszob": 0.212,
+   "kuszob": 0.2093,
    "jelzes": "szokatlanul alacsony"
   },
   {
@@ -229,19 +196,9 @@
    "ertek": 73,
    "alapszint": 100.5,
    "elteres": -0.2736,
-   "kuszob": 0.212,
+   "kuszob": 0.2093,
    "jelzes": "szokatlanul alacsony"
-  },
-  {
-   "datum": "2026-11-28",
-   "tipus": "megrakottsag",
-   "sorozat": "Megrakott tanker (7 nap)",
-   "ertek": 148,
-   "alapszint": 121.5,
-   "elteres": 0.2181,
-   "kuszob": 0.173,
-   "jelzes": "szokatlanul magas"
   }
  ],
- "generalva_utc": "2026-12-30T11:09:27+00:00"
+ "generalva_utc": "2026-12-31T11:28:13+00:00"
 }
